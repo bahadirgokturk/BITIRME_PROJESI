@@ -31,6 +31,15 @@ CASE_SCREEN: dict[UserRole, str] = {
     UserRole.ADMIN: "/manager/cases",
 }
 
+# Resmi hitap role gore (kisinin adi hesapta gorev adi olabilir; e-postada kullanilmaz)
+SALUTATIONS: dict[UserRole, str] = {
+    UserRole.REPORTER: "Sayın Kullanıcımız",
+    UserRole.STAFF: "Sayın Personelimiz",
+    UserRole.MANAGER: "Sayın Yöneticimiz",
+    UserRole.ADMIN: "Sayın Yöneticimiz",
+}
+SIGNATURE = "İzmir Bakırçay Üniversitesi — BakırçayFlow"
+
 logger = logging.getLogger(__name__)
 
 
@@ -51,16 +60,22 @@ def deliver(session: Session, sender: EmailSender, app_url: str, now: datetime) 
 
 def _message(notification: Notification, user: User, app_url: str) -> EmailMessage:
     link = f"{app_url}{CASE_SCREEN[user.role]}/{notification.case_id}"
-    text = (
-        f"Merhaba {user.full_name},\n\n"
-        f"{notification.message}\n\n"
-        f"Bildirim: {notification.case_title}\n"
-        f"Ayrıntı: {link}\n\n"
-        "Bu e-posta BakırçayFlow tarafından otomatik gönderildi."
-    )
+    lines = [
+        f"{SALUTATIONS[user.role]},",
+        "",
+        notification.message,
+        "",
+        f"Bildirim: {notification.case_title}",
+        f"Ayrıntılar için: {link}",
+        "",
+        "Saygılarımızla,",
+        SIGNATURE,
+        "",
+        "Bu e-posta otomatik olarak gönderilmiştir; lütfen yanıtlamayınız.",
+    ]
     return EmailMessage(
         to=user.email,
         to_name=user.full_name,
         subject=f"{SUBJECT_PREFIX}: {notification.message}",
-        text=text,
+        text="\n".join(lines),
     )
