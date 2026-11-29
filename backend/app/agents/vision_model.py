@@ -4,8 +4,8 @@ Model dosyasi (89 MB) repoda degil: Docker imaji kurulurken manifest.json'daki s
 indirilir ve SHA-256 ile dogrulanir (Dockerfile). Dosya ya da onnxruntime yoksa (CI, ilk kurulum)
 None doner: fotograf onerisi kapanir, sistemin geri kalani etkilenmez.
 
-Bellek: oturum ~110 MB (prepacking kapali). Ilk fotografta yuklenir (lru_cache), Render'in 512 MB sinirinda uygulama
-acilisi etkilenmez.
+Bellek: oturum ~110 MB (prepacking kapali). Ilk fotografta yuklenir (lru_cache), Render'in
+512 MB sinirinda uygulama acilisi etkilenmez.
 """
 
 import json
