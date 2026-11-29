@@ -4,8 +4,8 @@ Model dosyasi (89 MB) repoda degil: Docker imaji kurulurken manifest.json'daki s
 indirilir ve SHA-256 ile dogrulanir (Dockerfile). Dosya ya da onnxruntime yoksa (CI, ilk kurulum)
 None doner: fotograf onerisi kapanir, sistemin geri kalani etkilenmez.
 
-Bellek: oturum ~180 MB. Ilk fotografta yuklenir (lru_cache), Render'in 512 MB sinirinda uygulama
-acilisi etkilenmez.
+Bellek: oturum ~110 MB (prepacking kapali). Ilk fotografta yuklenir (lru_cache), Render'in
+512 MB sinirinda uygulama acilisi etkilenmez.
 """
 
 import json
@@ -27,6 +27,8 @@ BANK_FILE = "prompts.npz"
 MANIFEST_FILE = "manifest.json"
 INPUT_NAME = "pixel_values"
 MAX_CHANNEL_VALUE = 255.0
+# ONNX Runtime oturum ayari (agirliklarin ikinci kopyasini kapatir)
+DISABLE_PREPACKING = "session.disable_prepacking"
 # JPEG cozulurken hedefin bu kati boyutta acilir (draft): 12 MP fotograf bellegi sisirmez
 DRAFT_FACTOR = 2
 
@@ -82,6 +84,21 @@ def load_bank(directory: Path) -> PromptBank:
         )
 
 
+def session_options(ort: Any) -> Any:
+    """Ucretsiz sunucunun 512 MB'ina sigacak ayarlar (~40 ms/foto).
+
+    Tek is parcacigi ve bellek havuzu kapali. Prepacking kapali: ORT agirliklari hizli carpim icin
+    ikinci bir kopyaya paketler; kapatinca oturum 177 MB yerine 113 MB tutar, cikti birebir aynidir
+    (29.11.2026 olcumu). Canlida fotograf yuklenirken bellek asilip surec olduruluyordu.
+    """
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    options.inter_op_num_threads = 1
+    options.enable_cpu_mem_arena = False
+    options.add_session_config_entry(DISABLE_PREPACKING, "1")
+    return options
+
+
 def load_vision(model_path: Path, directory: Path = VISION_DIR) -> VisionModel | None:
     if not model_path.exists():
         logger.warning("Goruntu modeli yok (%s); fotograf onerisi kapali", model_path)
@@ -91,12 +108,9 @@ def load_vision(model_path: Path, directory: Path = VISION_DIR) -> VisionModel |
     except ImportError:
         logger.warning("onnxruntime kurulu degil; fotograf onerisi kapali")
         return None
-    options = ort.SessionOptions()
-    # Tek is parcacigi ve bellek havuzu kapali: ucretsiz sunucunun 512 MB'ina sigar (~40 ms/foto)
-    options.intra_op_num_threads = 1
-    options.inter_op_num_threads = 1
-    options.enable_cpu_mem_arena = False
-    session = ort.InferenceSession(str(model_path), options, providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(
+        str(model_path), session_options(ort), providers=["CPUExecutionProvider"]
+    )
     manifest = json.loads((directory / MANIFEST_FILE).read_text(encoding="utf-8"))
     return VisionModel(encoder=OnnxImageEncoder(session, manifest), bank=load_bank(directory))
 
