@@ -112,7 +112,8 @@ Varsayılan **kapalı**; kapalıyken sistem zil bildirimleriyle eksiksiz çalı�
 - **Hangileri:** son 1 günün, okunmamış ve henüz gönderilmemiş bildirimleri, aktif kullanıcılara; bir turda en
   fazla 50. Kullanıcı bildirimi uygulamada okuduysa e-posta gitmez. Sağlayıcı hata verirse tur durur, kalanlar
   sonraki tura kalır.
-- **İçerik:** bildirim cümlesi, bildirimin başlığı ve kişinin rolüne göre kaydın bağlantısı (`PUBLIC_APP_URL`).
+- **İçerik:** resmi dil; role göre hitap ("Sayın Kullanıcımız / Personelimiz / Yöneticimiz"), bildirim cümlesi, bildirimin
+  başlığı, kişinin rolüne göre kaydın bağlantısı (`PUBLIC_APP_URL`), "Saygılarımızla" ve kurum imzası.
 
 **Açmak (Brevo):**
 1. brevo.com'da ücretsiz hesap aç → **Senders, Domains & Dedicated IPs → Senders → Add a sender**: gönderen
