@@ -185,6 +185,10 @@ Orchestrator sıralı ve basittir (Python fonksiyonları). LangChain/LangGraph k
 - İleride: ana bildirimin önceliği yeni bildirimlerle yeniden hesaplanmıyor (öncelik ilk analizde sabit);
   bağlanan bildirim sahiplerine ana bildirim kapanınca haber verilmesi bildirim tablosuyla (FAZ 6) gelir.
 
+**Form anında (bildirmeden önce):** aynı kurallar ve aday sorgusu `POST /cases/similar` ile form yazılırken de
+çalışır (`services/similar_service.py`); kişi "destekle" derse kendi kaydı ana kayda bağlanır. Böylece aynı sorun
+için açılan gereksiz kayıt, hat çalışmadan önlenir.
+
 ### 4.4 Verification Agent (K1)
 Ağırlıklı skor (0..1), her sinyal gerekçeye yazılır:
 
@@ -365,6 +369,7 @@ dokunuşla açıklamayı doldurur. **Yalnız öneridir:** türü yine Classifica
   21'inde ilk öneri doğru, 6'sında "anlaşılamadı". Tarifler bu fotoğraflara bakılarak düzeltildiği için bu
   bir ölçüm değildir; ölçüm kampüste çekilen fotoğraflarla yapılır.
 - **İlk kampüs fotoğrafları (14.11.2026, geliştirme seti, n = 15):** tarif bankası v1 ile yanlış alarm 5/5 idi (sıradan kapılar "kapalı asansör kapıları" tarifine düşüyordu), öneri verilen sorunlu fotoğraflarda doğru 3/7. Tarifler bu hatalara göre düzeltildi (asansör tuş paneli, kapılar `_NONE`'a, yuvarlak kağıt makinesi, holde karton/kablo): aynı sette yanlış alarm 1/5, doğru 8/9. **Bu sonuç iyimserdir** (tarifler bu fotoğraflara bakılarak değişti); internet setinde doğru oran %87,5'ten %78,3'e indi (sabunluk/kağıt havlu karışması). Tezdeki ölçüm, bu 15 fotoğrafın dışındaki yeni fotoğraflarla yapılır.
+- **Bekletilmiş test (23.11.2026, `yeni_test`, n = 12, tarifler görmeden):** katalogda karşılığı net türler (asansör 3, kağıt 2, sabun 1) **6/6 doğru**; kapı kilidi ve şeritle kapatılmış dolaplar (`FURNITURE_DAMAGE`, 5) 0/5 (tarif yoktu); bölme üstünde unutulmuş bez (`AREA_DIRTY`) yanlış. Toplam: kapsam %75, ilk öneri doğru %50 (öneri verilenlerde %66,7). **Bu tezdeki asıl sonuçtur.** Hata analizinden sonra `FURNITURE_DAMAGE`'a iki tarif eklendi (eksik kabin mandalı, şeritle kapatılmış dolap): aynı sette %91,7 (iyimser), ilk 15 fotoğrafta doğru %80 aynı kaldı, yanlış alarm 1/5 → 2/5 (sağlam kabin kapısı "eksik mandal" sanıldı). Ödünleşim: öneri kullanıcı onayından geçtiği için tarif tutuldu. Etkisi, bundan sonra çekilecek yeni fotoğraflarla ölçülür.
 - **Ölçüm (`scripts/eval_photos.py`):** fotoğraflar tür koduyla adlandırılmış klasörlere konur (`SOAP_EMPTY/`… ya da `SOAP_EMPTY (Sabun bitti)/`: kod ilk kelime), sorun göstermeyenler `_NONE/`'a; komut kapsam, ilk öneri doğruluğu, ilk 3'te doğru tür, yanlış alarm oranı, tür bazında sonuç ve karışan türleri tez tablosu olarak yazar. Fotoğraflar repoya girmez (`ai/data/raw/fotograflar`). HEIC atlanır.
 
 ### 4.12 Photo Check Agent (K1, fotoğraf-metin kontrolü)
@@ -386,6 +391,24 @@ dokunuşla açıklamayı doldurur. **Yalnız öneridir:** türü yine Classifica
   fotoğraf doğru türlü metinle ("Metin doğru tür": çelişki = yanlış alarm), setteki diğer sorunlu türlerle
   ("Metin başka tür": çelişki = yakalanan hata) ve `_NONE` fotoğrafları her sorunlu türle eşlenir; senaryo
   başına uyumlu / çelişki / anlaşılamadı oranı verilir. Model fotoğraf başına bir kez çalışır.
+
+### 4.13 Evidence Check Agent (K1, kanıt fotoğrafı yer kontrolü)
+✅ **Uygulandı:** `backend/app/agents/evidence_check.py`, servis `services/photo_check_service.py` (`check_evidence`).
+- **Ne zaman:** personel kanıt fotoğrafı (`EVIDENCE`) yükleyince arka planda (Photo Check ile aynı kuyruk).
+- **Nasıl:** kanıt fotoğrafı ve bildirimin bütün fotoğrafları aynı CLIP görüntü kodlayıcısından geçer; kosinüs
+  benzerliklerinin en yükseği eşikle (`SAME_PLACE_FROM = 0.80`) karşılaştırılır. Kararlar: `SAME_PLACE`,
+  `DIFFERENT_PLACE`, `NO_REFERENCE` (bildirimde fotoğraf yok). Karar `agent_decisions`'a yazılır (AI paneli:
+  "Kanıt kontrolü").
+- **Resolution Agent ile:** iş tamamlanınca son karar okunur. `DIFFERENT_PLACE` ise fotoğraf kanıt sayılmaz,
+  karar `NEEDS_MORE_EVIDENCE` (`EVIDENCE_PLACE_MISMATCH`): personelden işin yapıldığı yerden fotoğraf istenir,
+  ikinci seferde müdür karar verir. `SAME_PLACE` fotoğrafı güçlendirir (`EVIDENCE_PLACE_OK`). Kontrol henüz
+  bitmediyse ya da model yoksa eski kural geçerlidir.
+- **Sınır:** sorunun giderilip giderilmediği fotoğraftan anlaşılmaz (dolu ve boş sabunluk CLIP'e aynı görünür);
+  agent yalnız yeri kontrol eder.
+- **Kalibrasyon (23.11.2026, 12 kampüs fotoğrafı, 66 çift):** aynı yer çiftleri 0,861–0,979; farklı yer
+  çiftlerinin ortancası 0,775, en yükseği 0,865 (tuvaletler birbirine çok benzer). 0,80'de aynı yer çiftlerinin
+  hiçbiri yanlış işaretlenmedi, farklı yer çiftlerinin 43/58'i yakalandı. Eşik temkinli seçildi (personeli haksız
+  yere geri çevirmek daha pahalı). Aynı fotoğraflarla ayarlandığı için iyimserdir.
 
 ## 5. Autonomy Policy
 

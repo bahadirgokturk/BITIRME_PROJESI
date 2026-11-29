@@ -80,6 +80,8 @@ belirler). Fotoğraf ayrı istekle: `POST /cases/{id}/attachments` (E3-3). Yanı
 | Method | Path | Rol | Açıklama |
 |---|---|---|---|
 | POST | `/cases/photo-suggest` | tümü | Fotoğraftan tür önerisi (Vision Agent, multipart `file`); fotoğraf saklanmaz. 200 `{available, suggestions:[{case_type_code, name, confidence}]}` (en fazla 3; anlaşılmazsa boş liste; model yoksa `available: false`). Fotoğraf kuralları yüklemeyle aynı: boyut 413, tür/bozuk dosya 415 |
+| POST | `/cases/similar` | tümü | **Bildirmeden önce tekrar kontrolü** ✅ `{description, location_id}` (`POST /cases` ile aynı kurallar) → `{items: [{case_id, case_type_name, location_name, created_at, supporters}]}`: açıklama sınıflandırılır, Duplicate Agent aynı binada son 24 saatte açılmış açık kayıtlara karşı çalışır, eşik (0,60) üstündeki en fazla 3 kayıt en benzer önce. Başkasının metni, numarası ve kimliği dönmez. Karar kaydedilmez |
+| POST | `/cases/support` | tümü | **"Ben de yaşıyorum"** ✅ `{description, location_id, case_id}` → 201 `CaseRead` (`MERGED`): kişinin kendi kaydı açılır, gösterilen kayda bağlanır (tür/birim ana kayıttan, agent hattı çalışmaz), ana kaydın `duplicate_count`'u artar; ana kayıt kapanınca bildirim alır. `case_id` yalnız aynı istekle `/cases/similar`'ın göstereceği kayıtlardan biri olabilir, değilse `404` |
 | POST | `/cases` | tümü | case oluştur (JSON; foto ayrı istekle) → 201 `ANALYZING`. İsteğe bağlı `Idempotency-Key` başlığı (1–100 karakter, ör. UUID): aynı kullanıcı aynı anahtarla tekrar gönderirse yeni kayıt açılmaz, ilk bildirim 201 ve `Idempotent-Replayed: true` ile döner, agent hattı ikinci kez çalışmaz; aynı anahtarla farklı açıklama/konum → 409 `IDEMPOTENCY_KEY_REUSED` |
 | GET | `/cases` | M/A (tümü), R (kendi), S (kapsam) | filtre: status, priority, sla_status (BREACHED), q, department_id, category, location_id, from, to ✅ |
 | GET | `/cases/mine` | tümü | kendi bildirimlerim; `/cases` ile aynı süzgeç ve `order` seçenekleri |
@@ -238,6 +240,8 @@ yüzde (0–100); veri yoksa `null` (ekran "–" gösterir). KPI kartları `{val
 **Erişim:** tüm `/admin/*` yalnız **ADMIN** (MANAGER dahil diğer roller `403 FORBIDDEN`, giriş yoksa `401`).
 Rol kontrolü girdi doğrulamasından önce çalışır. Başka kurumun kaydı `404` döner (IDOR, `services/authorization.py`).
 
+- **Birim pasif yapılınca** açık görevleri (havuz dahil) `CANCELLED` olur, bildirimler birimsiz `ESCALATED` (gerekçe
+  `DEPARTMENT_INACTIVE`) müdür kuyruğuna döner ve kurumun müdürleri bildirim alır.
 - ✅ **`/admin/departments`** ve **`/admin/locations`** uygulandı: listele (`Page`), ekle (`201`), güncelle
   (`PATCH`, yalnız gönderilen alanlar). Aynı kurumda tekrar eden kod → `409 CONFLICT`. Başka kurumun kaydı → `404`.
   Lokasyon `path`'i sunucuda hesaplanır (`KMP/B/B-2`); liste ağaç sırasında (`path`'e göre) döner. Lokasyon
