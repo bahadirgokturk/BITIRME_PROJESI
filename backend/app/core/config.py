@@ -37,6 +37,12 @@ class LlmProvider(StrEnum):
     OLLAMA = "ollama"
 
 
+class EmailProvider(StrEnum):
+    # none: e-posta kapali (zil yeterli); brevo: HTTPS API (Render ucretsiz plani SMTP'yi kapatir)
+    NONE = "none"
+    BREVO = "brevo"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -79,6 +85,12 @@ class Settings(BaseSettings):
     # Ucretsiz sunucu uyurken dongu durur; GitHub Actions bu anahtarla turu disaridan tetikler.
     # Bossa uc gorunmez (404)
     internal_token: SecretStr | None = Field(default=None, min_length=INTERNAL_TOKEN_MIN_LENGTH)
+    # Bildirim e-postalari (izleme turunda gonderilir); varsayilan kapali
+    email_provider: EmailProvider = EmailProvider.NONE
+    brevo_api_key: SecretStr | None = None
+    # Saglayicida dogrulanmis gonderici adresi
+    email_from: str | None = None
+    email_from_name: str = "BakırçayFlow"
 
     @field_validator("database_url")
     @classmethod
@@ -102,6 +114,14 @@ class Settings(BaseSettings):
     def app_url(self) -> str:
         """Sonunda / olmadan; staging'de CORS_ORIGINS zaten Vercel adresidir."""
         return (self.public_app_url or self.cors_origins[0]).rstrip("/")
+
+    @model_validator(mode="after")
+    def _require_email_settings(self) -> "Settings":
+        if self.email_provider is EmailProvider.BREVO and (
+            self.brevo_api_key is None or not self.email_from
+        ):
+            raise ValueError("EMAIL_PROVIDER=brevo icin BREVO_API_KEY ve EMAIL_FROM gerekli")
+        return self
 
     @model_validator(mode="after")
     def _require_s3_credentials(self) -> "Settings":

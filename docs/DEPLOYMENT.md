@@ -101,6 +101,28 @@ Anahtar ya da adres tanımlı değilse o ortam atlanır; `INTERNAL_TOKEN` verilm
 docker compose run --rm -it -e ENVIRONMENT=production -e DATABASE_URL="<prod Neon adresi>" -e JWT_SECRET="<32+ karakter rastgele>" backend sh -c "alembic upgrade head && python -m seeds.run && python -m scripts.create_admin --email <e-posta> --name '<Ad Soyad>'"
 ```
 
+### E-posta
+
+Zil bildirimleri e-postayla da gider (`services/notification_mailer.py`). Render'ın ücretsiz planı SMTP portlarını
+kapattığı için gönderim **HTTPS API** ile yapılır (Brevo: ücretsiz katmanda günde 300 e-posta, alan adı gerekmez).
+Varsayılan **kapalı**; kapalıyken sistem zil bildirimleriyle eksiksiz çalışır.
+
+- **Ne zaman:** izleme turunda (uygulama içinde 5 dk'da bir, uyurken GitHub Actions tetikler). Bildirim olay kaydıyla
+  aynı transaction'da yazılır, e-posta oraya konmaz: sağlayıcı yavaşlarsa kullanıcının isteği beklemez.
+- **Hangileri:** son 1 günün, okunmamış ve henüz gönderilmemiş bildirimleri, aktif kullanıcılara; bir turda en
+  fazla 50. Kullanıcı bildirimi uygulamada okuduysa e-posta gitmez. Sağlayıcı hata verirse tur durur, kalanlar
+  sonraki tura kalır.
+- **İçerik:** bildirim cümlesi, bildirimin başlığı ve kişinin rolüne göre kaydın bağlantısı (`PUBLIC_APP_URL`).
+
+**Açmak (Brevo):**
+1. brevo.com'da ücretsiz hesap aç → **Senders, Domains & Dedicated IPs → Senders → Add a sender**: gönderen
+   e-posta (örn. kendi Gmail adresin) → gelen doğrulama e-postasındaki bağlantıya tıkla.
+2. **SMTP & API → API Keys → Generate a new API key** → anahtarı kopyala.
+3. Render → servis → **Environment**: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY=<anahtar>`, `EMAIL_FROM=<doğrulanan
+   adres>`, (isteğe bağlı) `EMAIL_FROM_NAME=BakırçayFlow`. `PUBLIC_APP_URL` sitenin adresi olmalı (bağlantılar).
+   Kaydedince servis yeniden başlar. `EMAIL_PROVIDER=brevo` iken anahtar ya da adres eksikse uygulama açılmaz
+   (yanlış ayar sessizce e-postasız çalışmasın).
+
 ### Veri saklama
 
 İzleme turu (5 dakikada bir) yalnız artık işe yaramayan satırları siler (`services/retention.py`):
