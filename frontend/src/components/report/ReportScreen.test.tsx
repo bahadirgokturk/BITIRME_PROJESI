@@ -140,6 +140,16 @@ describe("ReportScreen", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("shows a preview of an attached photo", async () => {
+    const user = renderScreen();
+
+    await user.upload(screen.getByLabelText("Fotoğraf ya da video ekle"), photo());
+
+    const item = screen.getByRole("listitem", { name: "sabun.png" });
+    const preview = await within(item).findByRole("img", { name: "sabun.png önizleme" });
+    expect(preview.getAttribute("src")).toMatch(/^data:image\/png;base64,/);
+  });
+
   it("removes an attached file", async () => {
     const user = renderScreen();
 

@@ -1,4 +1,7 @@
+"use client";
+
 import { ImageIcon, VideoIcon, XIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { isVideo } from "@/lib/report";
 
@@ -7,12 +10,41 @@ interface FileThumbsProps {
   onRemove: (index: number) => void;
 }
 
-// Eklenen dosya: kucuk kare + kaldir butonu. Gorunen daire 20 px, dokunma alani 44 px (UI_GUIDE bolum 8)
+// Fotografin onizlemesi (data: adresi). Okuma bitmeden kart kalkarsa sonuc yazilmaz
+function usePreviewUrl(file: File): string | null {
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
+  useEffect(() => {
+    if (isVideo(file)) {
+      return undefined;
+    }
+    let live = true;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (live && typeof reader.result === "string") {
+        setPreview({ file, url: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+    return () => {
+      live = false;
+    };
+  }, [file]);
+  // Dosya degistiyse eski onizleme gosterilmez
+  return preview?.file === file ? preview.url : null;
+}
+
+// Eklenen dosya: fotografin kendisi (video ve onizleme yoksa simge) + kaldir butonu. Gorunen daire 20 px, dokunma alani 44 px (UI_GUIDE bolum 8)
 function FileThumb({ file, onRemove }: { file: File; onRemove: () => void }) {
   const Icon = isVideo(file) ? VideoIcon : ImageIcon;
+  const preview = usePreviewUrl(file);
   return (
     <li aria-label={file.name} className="relative grid size-18 place-items-center rounded-lg border bg-muted">
-      <Icon aria-hidden className="size-6 text-muted-foreground" />
+      {preview ? (
+        // eslint-disable-next-line @next/next/no-img-element -- cihazdaki dosya; Next Image optimize edemez
+        <img src={preview} alt={`${file.name} önizleme`} className="size-full rounded-lg object-cover" />
+      ) : (
+        <Icon aria-hidden className="size-6 text-muted-foreground" />
+      )}
       <button
         type="button"
         aria-label={`${file.name} dosyasını kaldır`}
