@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPinIcon, SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 import { cn } from "cn";
 
@@ -106,9 +106,26 @@ interface LocationSearchProps {
   onPick: (id: number) => void;
 }
 
+// Form icindeki kutuda Enter formu gonderir (tarayici davranisi): bildirim yanlislikla gitmesin;
+// Enter ilk eslesen konumu secer
+function pickFirstOnEnter(matches: LocationOption[], onPick: (id: number) => void) {
+  return (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter") {
+      return;
+    }
+    event.preventDefault();
+    const [first] = matches;
+    if (first) {
+      onPick(first.id);
+    }
+  };
+}
+
 // Arama kutusu + sonuclar: ad, kod ve takma adlarda arar ("b2 wc"); bos aramada ilk konumlar listelenir
 function LocationSearch({ options, error, onPick }: LocationSearchProps) {
   const [query, setQuery] = useState("");
+  const matches = options ? searchLocations(options, query) : [];
+  const onKeyDown = pickFirstOnEnter(matches, onPick);
   return (
     <div className="space-y-2">
       <div className="relative">
@@ -121,6 +138,7 @@ function LocationSearch({ options, error, onPick }: LocationSearchProps) {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={onKeyDown}
           disabled={options === undefined}
           placeholder={options === undefined ? "Konumlar yükleniyor…" : "Konum ara (ör. b2 wc)"}
           autoComplete="off"
@@ -130,7 +148,7 @@ function LocationSearch({ options, error, onPick }: LocationSearchProps) {
         />
       </div>
       {options ? (
-        <LocationResults matches={searchLocations(options, query)} onPick={onPick} />
+        <LocationResults matches={matches} onPick={onPick} />
       ) : (
         <LocationResultsSkeleton />
       )}

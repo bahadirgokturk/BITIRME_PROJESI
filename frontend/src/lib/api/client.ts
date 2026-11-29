@@ -69,9 +69,30 @@ function buildRequest(path: string, init: RequestInit): Request {
   });
 }
 
+// Sunucu cokup arada bir vekil (Render, Vercel) HTML hata sayfasi donerse govde JSON degildir.
+// JSON okunamazsa hata "sunucuya ulasilamadi" diye yanlis yorumlanmasin: istek ulasti, cevap hatali
+const SERVER_ERROR_MESSAGE = "Sunucu şu an yanıt veremedi; biraz sonra tekrar deneyin.";
+
+async function readBody(response: Response): Promise<unknown> {
+  if (response.status === NO_CONTENT) {
+    return undefined;
+  }
+  const text = await response.text();
+  if (!text) {
+    return undefined;
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
+    throw new ApiError(response.status, `HTTP_${response.status}`, SERVER_ERROR_MESSAGE, text);
+  }
+}
+
 async function parse<T>(response: Response): Promise<T> {
-  const body: unknown =
-    response.status === NO_CONTENT ? undefined : await response.json();
+  const body = await readBody(response);
   if (response.ok) {
     return body as T;
   }

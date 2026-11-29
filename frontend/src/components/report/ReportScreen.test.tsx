@@ -61,6 +61,25 @@ describe("ReportScreen", () => {
     expect(within(results).getByRole("button", { name: "Merkez Kampüs" })).toBeInTheDocument();
   });
 
+  it("picks the first match on Enter in the location search instead of sending the form", async () => {
+    let sent = 0;
+    server.events.on("request:start", ({ request }) => {
+      if (request.method === "POST" && new URL(request.url).pathname.endsWith("/cases")) {
+        sent += 1;
+      }
+    });
+    const user = renderScreen();
+    await user.type(screen.getByLabelText("Ne oldu?"), "B blok 2. kat erkek tuvalette sabun bitmiş");
+    await screen.findByRole("button", { name: "B201 Amfi" });
+
+    await user.type(screen.getByLabelText("Konum"), "B2 WC{Enter}");
+
+    expect(await screen.findByText("B Blok 2. Kat Erkek WC")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Değiştir" })).toBeInTheDocument();
+    expect(sent).toBe(0);
+    server.events.removeAllListeners();
+  });
+
   it("lists every location in a short scrolling box instead of hiding the rest", async () => {
     const many: LocationOption[] = Array.from({ length: 30 }, (_, index) => ({
       id: 900 + index,
@@ -190,6 +209,28 @@ describe("ReportScreen", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("kopya.mp4");
     expect(alert).toHaveTextContent("Video 30 saniyeden uzun olamaz.");
+  });
+
+  it("shows the report as received when the photo upload gets an error page instead of an answer", async () => {
+    // Canlida sunucu cokunce Render HTML hata sayfasi doner; bildirim kaydi coktan acilmistir
+    server.use(
+      http.post(apiUrl("/cases/:id/attachments"), () =>
+        new HttpResponse("<html><body>502 Bad Gateway</body></html>", {
+          status: 502,
+          headers: { "Content-Type": "text/html" },
+        }),
+      ),
+    );
+    const user = renderScreen();
+    await fillValidReport(user);
+
+    await user.upload(screen.getByLabelText("Fotoğraf ya da video ekle"), photo());
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+
+    expect(await screen.findByText("Bildiriminiz alındı, inceleniyor")).toBeInTheDocument();
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("sabun.png");
+    expect(alert).toHaveTextContent("Sunucu şu an yanıt veremedi");
   });
 
   it("keeps the form and shows the backend error when the report cannot be sent", async () => {
