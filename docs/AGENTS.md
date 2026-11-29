@@ -362,7 +362,8 @@ dokunuşla açıklamayı doldurur. **Yalnız öneridir:** türü yine Classifica
   yok; en fazla 3 öneri, ilk dışındakiler ≥ 0,10.
 - **Kapsam:** 14 görsel tür. Güvenlik olayı, kayıp eşya, diğer ve kapsam dışı fotoğraftan anlaşılmaz;
   turnike tarifleri asansör paneline karıştığı için çıkarıldı.
-- **Kaynak:** ilk fotoğrafta yüklenir (~180 MB, 1 iş parçacığı), fotoğraf başına ~90 ms (CPU). Model dosyası
+- **Kaynak:** ilk fotoğrafta yüklenir (~110 MB, 1 iş parçacığı, prepacking kapalı; açıkken 177 MB idi ve canlıda
+  fotoğraf yüklenirken 512 MB aşılıp süreç öldürülüyordu, 29.11.2026; uygulamanın tepe belleği 407 → 345 MB), fotoğraf başına ~90 ms (CPU). Model dosyası
   Docker imajı kurulurken sabit sürümden indirilir, SHA-256 tutmazsa imaj kurulmaz. Dosya yoksa (CI) uç
   `available: false` döner, sistemin geri kalanı etkilenmez.
 - **Ön deneme (01.11.2026):** Wikimedia Commons'tan 30 rastgele fotoğraf (10 tür × 3): öneri verilen 24'ün

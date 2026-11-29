@@ -15,7 +15,14 @@ from PIL import Image
 
 from app.agents.base import AgentContext
 from app.agents.vision import MAX_SUGGESTIONS, PromptBank, VisionAgent, VisionInput
-from app.agents.vision_model import VISION_DIR, load_bank, load_vision, to_pixels
+from app.agents.vision_model import (
+    DISABLE_PREPACKING,
+    VISION_DIR,
+    load_bank,
+    load_vision,
+    session_options,
+    to_pixels,
+)
 
 CTX = AgentContext(now=datetime(2026, 11, 1, 10, 0, tzinfo=UTC))
 AXES = {"SOAP_EMPTY": 0, "TRASH_FULL": 1, "WATER_LEAK": 2, "_NONE": 3}
@@ -134,3 +141,13 @@ def test_none_winning_by_a_little_still_blocks_the_runner_up() -> None:
 
     assert result.decision == "UNRECOGNISED"
     assert result.output.suggestions == []
+
+
+def test_vision_session_keeps_memory_low_for_the_free_server() -> None:
+    ort = pytest.importorskip("onnxruntime")
+
+    options = session_options(ort)
+
+    assert options.get_session_config_entry(DISABLE_PREPACKING) == "1"
+    assert options.enable_cpu_mem_arena is False
+    assert options.intra_op_num_threads == 1
