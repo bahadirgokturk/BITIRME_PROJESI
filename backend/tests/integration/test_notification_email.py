@@ -109,7 +109,10 @@ def test_a_new_notification_is_emailed_once_with_a_link_to_the_case(
     [message] = sender.sent
     assert message.to == "temizlik@kampus.edu.tr"
     assert message.to_name == "Ayşe Temiz"
+    # Resmi dil: role gore hitap, kurum imzasi
+    assert message.text.startswith("Sayın Personelimiz,")
     assert "Size yeni bir görev atandı." in message.text
+    assert "Saygılarımızla,\nİzmir Bakırçay Üniversitesi" in message.text
     assert f"{APP_URL}/staff/cases/{world.case_id}" in message.text
     assert message.subject.startswith("BakırçayFlow:")
 
