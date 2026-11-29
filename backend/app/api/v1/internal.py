@@ -18,7 +18,7 @@ from app.core.config import Settings
 from app.core.database import get_engine
 from app.core.errors import NotFoundError, UnauthorizedError
 from app.schemas.internal import MonitoringRunRead
-from app.services.monitoring_service import tick_once
+from app.services.monitoring_service import tick_once, tick_options
 
 router = APIRouter(prefix="/internal", tags=["internal"])
 MonitoringRun = Callable[[], bool]
@@ -29,7 +29,7 @@ def get_monitoring_run(
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> MonitoringRun:
     # Kilit oturum seviyesinde: tur, istegin oturumunda degil kendi tek baglantisinda calisir
-    return lambda: tick_once(get_engine(), clock, settings.agents_enabled)
+    return lambda: tick_once(get_engine(), clock, tick_options(settings))
 
 
 def _check_token(settings: Settings, given: str | None) -> None:

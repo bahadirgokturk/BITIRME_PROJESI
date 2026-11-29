@@ -100,3 +100,22 @@ def info_requester(session: Session, case_id: int) -> int | None:
         .limit(1)
     ).first()
     return actor_id
+
+
+def pending_email(
+    session: Session, since: datetime, limit: int
+) -> Sequence[tuple[Notification, User]]:
+    """E-postasi gonderilmemis, okunmamis ve `since`'ten yeni bildirimler; aktif kullanicilarin."""
+    rows = session.execute(
+        select(Notification, User)
+        .join(User, Notification.user_id == User.id)
+        .where(
+            Notification.emailed_at.is_(None),
+            Notification.read_at.is_(None),
+            Notification.created_at >= since,
+            User.is_active.is_(True),
+        )
+        .order_by(Notification.created_at, Notification.id)
+        .limit(limit)
+    ).all()
+    return [(row[0], row[1]) for row in rows]

@@ -16,6 +16,7 @@ import asyncio
 import logging
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from sqlalchemy import Engine, text
@@ -30,11 +31,14 @@ from app.agents.monitoring import (
     PlannedAction,
 )
 from app.core.clock import Clock
+from app.core.config import Settings
 from app.models import Case
 from app.models.enums import ActorType, CaseEventType, CaseStatus
 from app.repositories import monitoring_repository
 from app.repositories.agent_decision_repository import DecisionRun, record
 from app.services.analysis_service import AnalysisService
+from app.services.email import EmailSender, build_sender
+from app.services.notification_mailer import deliver
 from app.services.reroute_service import route_excluding
 from app.services.retention import purge
 from app.services.sla import case_sla_status
@@ -56,13 +60,23 @@ _SLA_RUNNING = frozenset(
 )
 
 logger = logging.getLogger(__name__)
+# Bildirim e-postalari: gonderici ve baglantilardaki uygulama adresi
+Mailer = tuple[EmailSender, str]
 
 
 class MonitoringService:
-    def __init__(self, session: Session, clock: Clock, agents_enabled: bool) -> None:
+    def __init__(
+        self,
+        session: Session,
+        clock: Clock,
+        agents_enabled: bool,
+        mailer: "Mailer | None" = None,
+    ) -> None:
         self._session = session
         self._clock = clock
         self._agents_enabled = agents_enabled
+        # (gonderici, uygulama adresi); None: e-posta kapali
+        self._mailer = mailer
         self._workflow = WorkflowService(session, clock)
 
     def tick(self) -> int:
@@ -74,6 +88,9 @@ class MonitoringService:
         applied = sum(
             self._check(case) for case in monitoring_repository.open_cases(self._session, statuses)
         )
+        if self._mailer is not None:
+            sender, app_url = self._mailer
+            deliver(self._session, sender, app_url, self._clock.now())
         purged = purge(self._session, self._clock.now())
         if purged.tokens or purged.notifications:
             logger.info(
@@ -185,20 +202,33 @@ def run_locked(session: Session, work: Callable[[Session], object]) -> bool:
     return True
 
 
+@dataclass(frozen=True)
+class TickOptions:
+    agents_enabled: bool
+    # (gonderici, uygulama adresi); None: e-posta kapali
+    mailer: "Mailer | None" = None
+
+
+def tick_options(settings: Settings) -> TickOptions:
+    sender = build_sender(settings)
+    mailer = None if sender is None else (sender, settings.app_url)
+    return TickOptions(agents_enabled=settings.agents_enabled, mailer=mailer)
+
+
 async def monitoring_loop(
-    engine: Engine, clock: Clock, interval: timedelta, agents_enabled: bool
+    engine: Engine, clock: Clock, interval: timedelta, options: TickOptions
 ) -> None:
     """Uygulama acikken her `interval`'da bir tur. Veritabani hatasi donguyu durdurmaz."""
     while True:
         await asyncio.sleep(interval.total_seconds())
         try:
-            await asyncio.to_thread(tick_once, engine, clock, agents_enabled)
+            await asyncio.to_thread(tick_once, engine, clock, options)
         except SQLAlchemyError:
             # Gecici DB sorunu (baglanti koptu): kaydet, sonraki turda yeniden dene
             logger.exception("Izleme turu veritabani hatasiyla bitti")
 
 
-def tick_once(engine: Engine, clock: Clock, agents_enabled: bool) -> bool:
+def tick_once(engine: Engine, clock: Clock, options: TickOptions) -> bool:
     """Bir tur; kilidi baska sunucu tutuyorsa atlanir (False). Dongu ve dis tetikleyici ortak."""
     # Tek baglanti: kilit ve tur ayni baglantida (oturum seviyesi kilit)
     with (
@@ -206,7 +236,10 @@ def tick_once(engine: Engine, clock: Clock, agents_enabled: bool) -> bool:
         Session(bind=connection, expire_on_commit=False) as session,
     ):
         ran = run_locked(
-            session, lambda s: MonitoringService(s, clock, agents_enabled=agents_enabled).tick()
+            session,
+            lambda s: MonitoringService(
+                s, clock, agents_enabled=options.agents_enabled, mailer=options.mailer
+            ).tick(),
         )
         if not ran:
             logger.info("Izleme turu baska sunucuda; atlandi")

@@ -30,3 +30,5 @@ class Notification(IdMixin, CreatedAtMixin, Base):
     case_title: Mapped[str] = mapped_column(String(200))
     message: Mapped[str] = mapped_column(String(300))
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # E-postasi gonderildi (services/notification_mailer.py); bos: gonderilmedi
+    emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

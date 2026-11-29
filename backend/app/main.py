@@ -18,7 +18,7 @@ from app.core.constants import GZIP_MIN_BYTES
 from app.core.database import get_engine
 from app.core.logging import configure_logging
 from app.services.login_rate_limiter import LoginRateLimiter
-from app.services.monitoring_service import monitoring_loop
+from app.services.monitoring_service import monitoring_loop, tick_options
 from app.storage import build_storage
 
 API_PREFIX = "/api/v1"
@@ -36,7 +36,7 @@ def _lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncContextMan
                 get_engine(),
                 SystemClock(),
                 timedelta(seconds=settings.monitoring_interval_seconds),
-                settings.agents_enabled,
+                tick_options(settings),
             )
         )
         yield

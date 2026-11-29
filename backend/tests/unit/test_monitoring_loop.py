@@ -20,7 +20,12 @@ class _Clock:
 
 async def _run_for(ticks: int, calls: list[int]) -> None:
     loop = asyncio.create_task(
-        monitoring_service.monitoring_loop(object(), _Clock(), TICK, True)  # type: ignore[arg-type]
+        monitoring_service.monitoring_loop(
+            object(),  # type: ignore[arg-type]
+            _Clock(),
+            TICK,
+            monitoring_service.TickOptions(agents_enabled=True),
+        )
     )
 
     async def enough() -> None:

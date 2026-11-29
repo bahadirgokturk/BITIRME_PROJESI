@@ -198,7 +198,8 @@ temizliği Monitoring turunda yapılır: süresi dolduktan 7 gün sonra silinir 
 
 ### notifications
 id, user_id FK users, case_id FK cases (indeksli), event_type varchar(50), case_title varchar(200) (üretim anındaki
-başlık), message varchar(300), read_at NULL, created_at. İndeksler: `(user_id, created_at DESC)` liste, kısmi
+başlık), message varchar(300), read_at NULL, emailed_at NULL (bildirim e-postası gönderildi; DEPLOYMENT.md
+"E-posta"), created_at. İndeksler: `(user_id, created_at DESC)` liste, kısmi
 `(user_id) WHERE read_at IS NULL` okunmamış sayısı. Kurallar: docs/API.md "Notifications".
 
 ### comments
@@ -207,10 +208,6 @@ id, case_id, author_id, body, is_internal (staff/manager notu, reporter görmez)
 ### attachments
 id, case_id, task_id NULL, uploaded_by, kind (`REPORT`/`EVIDENCE`), storage_key, original_name,
 mime_type, size_bytes, sha256, created_at
-
-### notifications
-id, user_id NULL, channel (`IN_APP`/`WEBHOOK`), type, payload jsonb, status (`PENDING`/`SENT`/`FAILED`),
-read_at, created_at, sent_at
 
 ### audit_logs
 id, organization_id, user_id, action (`USER_CREATED`, `SLA_RULE_UPDATED`…), entity_type, entity_id,
