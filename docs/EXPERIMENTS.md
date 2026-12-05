@@ -1,0 +1,163 @@
+# EXPERIMENTS — Akademik deney sonuçları (RQ1–RQ5)
+
+PROJECT_PLAN E7-4. Araştırma soruları ve ölçütler: [ANALYTICS.md](ANALYTICS.md) bölüm 5. Bu belge ölçülen
+sayıları, nasıl ölçüldüklerini ve sınırlılıklarını bir arada tutar. Tezdeki tablolar buradan alınır.
+
+| RQ | Soru (kısa) | Veri | Durum |
+|---|---|---|---|
+| RQ1 | Kendi modelimiz türü ne kadar doğru buluyor? | Sentetik (şablon bazlı CV) + gerçek test seti | Sentetik ✅, gerçek veri **bekliyor** |
+| RQ2 | Kurala dayalı yönlendirme doğru birime gidiyor mu? | Gerçek test seti + demo geçmişi | Demo ✅, gerçek veri **bekliyor** |
+| RQ3 | Agent'lar insan müdahalesini ne kadar azaltıyor? | Demo geçmişi | ✅ |
+| RQ4 | Tekrarlayan sorunlar ve darboğazlar görünür mü? | Demo geçmişi (gömülü örüntüler) | ✅ 4/4 |
+| RQ5 | Süreler ve SLA olay kaydından güvenilir ölçülebiliyor mu? | Demo geçmişi | ✅ %100 uyum |
+
+## 0. Deney ortamı
+
+- **Demo geçmişi:** `python -m seeds.run --demo --history` (seeds/history.py). Veri elle yazılmaz: simülasyon
+  saati 60 gün geriden ilerler, bildirimler **gerçek agent hattından** geçer, personel gerçek görev servisiyle
+  kabul edip tamamlar, Monitoring ve Resolution çalışır. Belirlenimci (sabit tohum).
+- **Dönem:** 31.08.2026 – 30.10.2026 (61 gün). 532 bildirim kaydı; dönem filtresinde 484 bildirim,
+  435 kapanan, 29 açık; 96 bildirim mükerrer olarak birleştirildi.
+- **Ölçüm:** uygulamanın kendi analitik uçları (`/api/v1/analytics/*`, `/api/v1/agents/metrics`) admin
+  olarak, `from=2026-08-31&to=2026-10-30` ile. RQ5 için ayrıca yalnız `case_events` tablosundan bağımsız SQL.
+- **Ölçüm tarihi:** 05.12.2026, develop `3aaa973`.
+
+**Geçerlilik uyarısı:** Demo geçmişi gerçek sistem davranışıdır ama senaryosu (bildirim cümleleri, birim
+hızları, gömülü örüntüler) [seeds/demo/history.yaml](../backend/seeds/demo/history.yaml) dosyasında ekipçe
+tasarlanmıştır. RQ3–RQ5 sonuçları "sistem bu ölçümleri doğru üretebiliyor mu?" sorusunun cevabıdır;
+gerçek kampüsteki iş yükünü temsil ettiği iddia edilmez.
+
+## RQ1 — Sınıflandırma doğruluğu
+
+**Sentetik veride (model v1, `ai/models/classifier/v1/metrics.json`):** 19 tür × 160 = 3.040 örnek,
+**şablon bazlı 5 katlı çapraz doğrulama** (model test cümlesinin şablonunu hiç görmez).
+
+| Ölçüt | Değer |
+|---|---|
+| Accuracy | **0,821 ± 0,031** |
+| Macro-F1 | **0,815 ± 0,033** |
+| Tek tahmin gecikmesi | p50 14,8 ms, p95 23,9 ms (CPU) |
+| En zayıf türler (F1) | OTHER 0,59 · ELECTRICAL_FAILURE 0,65 · SECURITY_INCIDENT 0,67 · CAFETERIA_ISSUE 0,70 · FURNITURE_DAMAGE 0,72 |
+
+Karışanlar: güvenlik ↔ kayıp eşya, bahçe ↔ su. Karışıklık matrisi ve grafikler: `ai/models/classifier/v1/report.html`.
+
+**Sistem içinde (iyimser):** demo geçmişinde müdürün düzeltmediği tahmin doğru sayılırsa sınıflandırma
+doğruluğu **%99,1**, düzeltme oranı **%0,4**. Gerçek tür etiketi saklanmadığı için bu sayı tezde asıl
+sonuç olarak kullanılmaz ([ANALYTICS.md](ANALYTICS.md) "Classification accuracy").
+
+**Gerçek veride: bekliyor.** Asıl RQ1 sonucu Google Form'dan gelen, iki kişinin bağımsız etiketlediği test
+setidir (model ↔ anahtar kelime yöntemi yan yana, Cohen's κ ile). Form verisi açık repoya girmez; komutlar
+[ai/README.md](../ai/README.md) "Gerçek veriyle ölçüm (RQ1)". Çıktı `ai/data/raw/rq1/rq1.md` bu bölüme eklenir.
+
+## RQ2 — Yönlendirme doğruluğu
+
+Yönlendirme kurala dayalıdır: tür → birincil birim ([DEPARTMENTS.md](DEPARTMENTS.md) matrisi). Bu yüzden
+yönlendirme hatası yalnız tür hatasından doğar; tür yanlış ama birim doğruysa yönlendirme doğru sayılır.
+
+| Ölçüt (demo geçmişi) | Değer |
+|---|---|
+| Routing kararı | 537 |
+| Müdürün birim düzeltmesi (override) | **%0** |
+| Monitoring'in "başka personele ver" önerisi | 259 olay (SLA riski nedeniyle; birim hatası değil) |
+
+**Gerçek veride: bekliyor.** `training.real_data evaluate` RQ1 ile aynı test setinde birim doğruluğunu,
+başka birime giden, birimsiz kalan ve gereksiz birime giden sayılarını da yazar ([ANALYTICS.md](ANALYTICS.md) RQ2).
+
+## RQ3 — İnsan müdahalesinin azalması
+
+| Ölçüt (demo geçmişi, 484 bildirim) | Değer |
+|---|---|
+| Otomasyon oranı (insan dokunmadan göreve dönüşen) | **%76,9** |
+| İnsan incelemesine düşen | **%14,5** |
+| Sınıflandırma düzeltme oranı | %0,4 |
+| Mükerrer birleştirme kesinliği | %87,3 |
+| Bildirimden göreve medyan süre | **0 dk** (otomatik atanan) |
+
+**Elle süreçle karşılaştırma:** elle işleyen bir müdür her bildirimde en az dört karar verir (okuma/geçerlilik,
+tür, öncelik, birim/personel) → 484 × 4 = 1.936 dokunuş. Sistemde müdür yalnız incelemeye düşen %14,5'e
+(≈ 70 bildirim) dokunur; geri kalanlarda insan yalnız işi yapan personeldir. Bu, karar dokunuşlarında
+yaklaşık **%85** azalma demektir (varsayım: elle süreçte her bildirime bir müdür dokunur).
+
+Agent başına karar sayıları (`/api/v1/agents/metrics`): Intake, Classification, Duplicate, Verification,
+Priority, Routing, Supervisor 537'şer; Resolution 467; Monitoring 392.
+
+## RQ4 — Tekrarlayan sorunlar ve darboğazlar
+
+**Gömülü örüntüler** (history.yaml `patterns`, analitiğin bulması gereken doğru cevap) ve tekrarlayan
+sorunlar raporundaki yerleri (eşik: 30 günde 5 bildirim):
+
+| Gömülü örüntü | Bulundu mu | Rapordaki sıra | Bildirim |
+|---|---|---|---|
+| B Blok zemin WC — sabun bitti | ✅ | 1 | 23 |
+| Yemekhane salonu — çöp dolu | ✅ | 2 | 17 |
+| A-101 — projeksiyon arızası | ✅ | 3 | 11 |
+| B Blok asansör — asansör arızası | ✅ | 13 | 6 |
+
+**Sonuç: 4/4 bulundu**, ilk üç örüntü raporun ilk üç sırasında. Rapor toplam 23 satır döndürür; 19'u
+gömülü olmayan ama eşiği geçen gerçek tekrarlardır (aynı WC'de sabun, aynı amfide Wi-Fi gibi). Rapor ayrıca
+tekrar aralığını ve rutin kontrol önerisini verir (B Blok WC: "1,1 günde bir; her gün rutin kontrol").
+
+**Darboğaz:** süreç analitiği en uzun adımı **Görevden kabule** (ortalama 176,5 dk, medyan 33 dk) olarak
+buldu. Senaryoda yavaş olarak gömülen Bakım Onarım birimi (kabul 90–300 dk) birim tablosunda da ayrışıyor:
+
+| Birim | Bildirim | Medyan çözüm | SLA uyumu |
+|---|---|---|---|
+| Destek Hizmetleri | 247 | 50 dk | %87,8 |
+| Bakım Onarım ve Peyzaj | 135 | **348 dk** | **%47,9** |
+| Donanım ve Teknik Destek | 68 | 83 dk | %75,4 |
+| Beslenme Hizmetleri | 17 | 107,5 dk | %75,0 |
+
+Gecikme riski modeli (lojistik regresyon, zaman sıralı bölme: 305 eğitim / 130 test): **AUC 0,908**,
+geç kalma oranı %25,3.
+
+## RQ5 — Süre ve SLA ölçümünün güvenilirliği
+
+Soru: uygulamanın gösterdiği süreler, yalnız olay kaydından (`case_events`) bağımsız olarak yeniden
+hesaplandığında aynı çıkıyor mu?
+
+| Kontrol | Sonuç |
+|---|---|
+| `cases.created_at` = ilk `CASE_CREATED` olayı | **532 / 532** |
+| `cases.resolved_at` = son `RESOLVED`'a geçiş olayı | **436 / 436** |
+| `cases.closed_at` = son `CASE_CLOSED` olayı | **435 / 435** |
+| Medyan çözüm süresi: uygulama / olay kaydı | **74,0 / 74,0 dk** |
+| Ortalama çözüm süresi: uygulama / olay kaydı | **314,3 / 314,3 dk** |
+| SLA uyumu: uygulama / olay kaydı | **325/435 = %74,7 / 325/435** |
+
+**Sonuç: %100 uyum.** Neden: her durum değişikliği `WorkflowService.transition()` ile aynı işlemde (transaction)
+olay satırı yazar ([WORKFLOW.md](WORKFLOW.md)); zaman damgası alanları olay kaydından türetilmiş özetlerdir.
+Yeniden açılan 30 bildirimde son kapanış kullanılır; ilk kapanış olay kaydında kalır.
+
+Öncelik bazında SLA uyumu: Düşük %90,6 · Orta %77,6 · Yüksek %1,9 · Kritik 0/1. Yüksek öncelikte uyumun
+düşük olması senaryodan gelir: yüksek öncelikli işlerin çoğu yavaş birime (Bakım Onarım) düşer ve SLA
+hedefleri [DEPARTMENTS.md](DEPARTMENTS.md) bölüm 4'te **varsayım**dır.
+
+Bağımsız SQL (tekrar üretmek için):
+
+```sql
+with ev as (
+  select case_id,
+    min(occurred_at) filter (where event_type = 'CASE_CREATED') as created_ev,
+    max(occurred_at) filter (where to_status = 'RESOLVED')      as resolved_ev,
+    max(occurred_at) filter (where event_type = 'CASE_CLOSED')  as closed_ev
+  from case_events group by case_id)
+select count(*),
+  count(*) filter (where c.created_at = ev.created_ev),
+  count(*) filter (where c.resolved_at = ev.resolved_ev),
+  count(*) filter (where c.closed_at = ev.closed_ev)
+from cases c join ev on ev.case_id = c.id;
+```
+
+## Ek: Fotoğraf önerisi (Vision Agent)
+
+Bekletilmiş test seti (23.11.2026, n = 12, tarifler fotoğraflar görülmeden): katalogda karşılığı net türler
+**6/6**, toplam kapsam %75, ilk öneri doğruluğu %50 (öneri verilenlerde %66,7). Ayrıntı ve hata analizi:
+[AGENTS.md](AGENTS.md) 4.11. Öneri kullanıcı onayından geçer; tür kararı metin sınıflandırmasındadır.
+
+## Sınırlılıklar
+
+1. RQ1 ve RQ2'nin asıl cevabı gerçek test setidir; bu belge yazıldığında etiketleme tamamlanmamıştı.
+2. RQ3–RQ5 demo geçmişindedir; senaryo ekipçe tasarlandığı için oranlar (otomasyon, SLA) gerçek kampüs
+   değerleri değil, sistemin bu ölçümleri tutarlı üretebildiğinin kanıtıdır.
+3. SLA hedef süreleri varsayımdır; resmi süreler gelince yeniden ölçülür.
+4. Fotoğraf seti küçüktür (n = 12); sonuç yönlendiricidir.
