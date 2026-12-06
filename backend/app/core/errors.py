@@ -69,6 +69,13 @@ class UnsupportedMediaTypeError(DomainError):
     default_message = messages.UNSUPPORTED_MEDIA_TYPE
 
 
+class StorageUnavailableError(DomainError):
+    # Dosya deposu istegi reddetti (or. Supabase projesi durdu, 540); kayit yerinde kalir
+    code = "STORAGE_UNAVAILABLE"
+    status = HTTPStatus.SERVICE_UNAVAILABLE
+    default_message = messages.STORAGE_UNAVAILABLE
+
+
 class VideoTooLongError(DomainError):
     code = "VIDEO_TOO_LONG"
     status = HTTPStatus.UNPROCESSABLE_ENTITY
