@@ -96,7 +96,7 @@ Her fazın başında iş şu sırayla ilerler (ayrıntı: [UI_GUIDE.md](UI_GUIDE
 | E7-2 | Güvenlik kontrol listesi (IDOR, upload, CORS, rate limit) | 11 | A |
 | E7-3a | **Staging** canlı ortamı: Vercel + Render + Neon; açılışta migration, `/api` yönlendirmesi; deploy GitHub entegrasyonuyla ([DEPLOYMENT.md](DEPLOYMENT.md) bölüm 1.1) | 4–5 | A ✅ |
 | E7-3 | **Production** ortamı + `deploy-production.yml` (manuel onay), sürüm etiketi | 11 | A |
-| E7-4 | Akademik deney raporu (RQ1–RQ5), tez tabloları/grafikleri: [EXPERIMENTS.md](EXPERIMENTS.md) (RQ3–RQ5 ✅; RQ1–RQ2 gerçek test seti bekliyor) | 12 | Hepsi |
+| E7-4 | Akademik deney raporu (RQ1–RQ5), tez tabloları/grafikleri: [EXPERIMENTS.md](EXPERIMENTS.md) ✅ (RQ1–RQ2 gerçek test seti n = 122, κ = 0,84) | 12 | Hepsi |
 | E7-5 | UI polish, demo senaryosu, sunum | 12 | Hepsi |
 | E8 | **Tasarım (Figma)** — kodlamadan bir faz önce ilerler ([UI_GUIDE.md](UI_GUIDE.md)) | | |
 | E8-1 | Figma dosyası: shadcn/ui kiti, token'lar (`globals.css` ile aynı adlar), durum/öncelik/SLA renkleri | 3 | B/C |
