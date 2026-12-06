@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from app.core.config import Settings, StorageBackend
+from app.core.errors import StorageUnavailableError
 
 # Anahtarlar sunucuda uretilir: "<case_id>/<rastgele hex>.<uzanti>"; baska bicim reddedilir
 _KEY_PATTERN = re.compile(r"^\d+/[0-9a-f]{32}\.(jpg|png|webp|mp4|mov)$")
@@ -54,7 +55,12 @@ class S3Storage:
         self._bucket = bucket
 
     def save(self, key: str, data: bytes) -> None:
-        self._client.put_object(Bucket=self._bucket, Key=_checked(key), Body=data)
+        checked = _checked(key)
+        try:
+            self._client.put_object(Bucket=self._bucket, Key=checked, Body=data)
+        except self._client.exceptions.ClientError as error:
+            # Ham 500 yerine kullaniciya anlasilir 503; ayrinti loglara gider
+            raise StorageUnavailableError() from error
 
     def read(self, key: str) -> bytes:
         try:
