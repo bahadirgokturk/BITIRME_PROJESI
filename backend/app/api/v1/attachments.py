@@ -35,6 +35,7 @@ UPLOAD_ERRORS: dict[int | str, dict[str, Any]] = {
     HTTPStatus.REQUEST_ENTITY_TOO_LARGE: {"model": ErrorRead},
     HTTPStatus.UNSUPPORTED_MEDIA_TYPE: {"model": ErrorRead},
     HTTPStatus.UNPROCESSABLE_ENTITY: {"model": ErrorRead},
+    HTTPStatus.SERVICE_UNAVAILABLE: {"model": ErrorRead},
 }
 
 

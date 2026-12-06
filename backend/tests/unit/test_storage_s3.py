@@ -11,6 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.core.errors import StorageUnavailableError
 from app.storage import InvalidStorageKeyError, LocalStorage, S3Storage, build_storage
 
 KEY = "42/" + "a" * 32 + ".jpg"
@@ -28,8 +29,12 @@ class NoSuchKeyError(Exception):
     pass
 
 
+class FakeClientError(Exception):
+    pass
+
+
 class FakeS3:
-    exceptions = SimpleNamespace(NoSuchKey=NoSuchKeyError)
+    exceptions = SimpleNamespace(NoSuchKey=NoSuchKeyError, ClientError=FakeClientError)
 
     def __init__(self) -> None:
         self.objects: dict[tuple[str, str], bytes] = {}
@@ -52,6 +57,20 @@ def test_saved_file_is_read_back_from_the_bucket() -> None:
 
     assert client.objects == {("kova", KEY): b"foto"}
     assert storage.read(KEY) == b"foto"
+
+
+def test_bucket_refusing_the_upload_is_a_503_not_a_crash() -> None:
+    # Supabase ucretsiz proje 7 gun bostayken durur ve PutObject 540 doner (2026-12 canli olay)
+    client = FakeS3()
+
+    def refuse(**_: Any) -> None:
+        raise FakeClientError("540")
+
+    client.put_object = refuse  # type: ignore[method-assign]
+
+    with pytest.raises(StorageUnavailableError) as error:
+        S3Storage(client, "kova").save(KEY, b"foto")
+    assert error.value.status == 503
 
 
 def test_missing_object_behaves_like_a_missing_local_file() -> None:
