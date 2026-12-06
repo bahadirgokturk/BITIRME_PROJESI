@@ -5,8 +5,8 @@ sayıları, nasıl ölçüldüklerini ve sınırlılıklarını bir arada tutar.
 
 | RQ | Soru (kısa) | Veri | Durum |
 |---|---|---|---|
-| RQ1 | Kendi modelimiz türü ne kadar doğru buluyor? | Sentetik (şablon bazlı CV) + gerçek test seti | Sentetik ✅, gerçek veri **bekliyor** |
-| RQ2 | Kurala dayalı yönlendirme doğru birime gidiyor mu? | Gerçek test seti + demo geçmişi | Demo ✅, gerçek veri **bekliyor** |
+| RQ1 | Kendi modelimiz türü ne kadar doğru buluyor? | Sentetik (şablon bazlı CV) + gerçek test seti | ✅ (gerçek n = 122, κ = 0,84) |
+| RQ2 | Kurala dayalı yönlendirme doğru birime gidiyor mu? | Gerçek test seti + demo geçmişi | ✅ |
 | RQ3 | Agent'lar insan müdahalesini ne kadar azaltıyor? | Demo geçmişi | ✅ |
 | RQ4 | Tekrarlayan sorunlar ve darboğazlar görünür mü? | Demo geçmişi (gömülü örüntüler) | ✅ 4/4 |
 | RQ5 | Süreler ve SLA olay kaydından güvenilir ölçülebiliyor mu? | Demo geçmişi | ✅ %100 uyum |
@@ -20,7 +20,7 @@ sayıları, nasıl ölçüldüklerini ve sınırlılıklarını bir arada tutar.
   435 kapanan, 29 açık; 96 bildirim mükerrer olarak birleştirildi.
 - **Ölçüm:** uygulamanın kendi analitik uçları (`/api/v1/analytics/*`, `/api/v1/agents/metrics`) admin
   olarak, `from=2026-08-31&to=2026-10-30` ile. RQ5 için ayrıca yalnız `case_events` tablosundan bağımsız SQL.
-- **Ölçüm tarihi:** 05.12.2026, develop `3aaa973`.
+- **Ölçüm tarihi:** 05.12.2026, develop `3aaa973`. Gerçek veri (RQ1–RQ2): 06.12.2026.
 
 **Geçerlilik uyarısı:** Demo geçmişi gerçek sistem davranışıdır ama senaryosu (bildirim cümleleri, birim
 hızları, gömülü örüntüler) [seeds/demo/history.yaml](../backend/seeds/demo/history.yaml) dosyasında ekipçe
@@ -45,9 +45,49 @@ Karışanlar: güvenlik ↔ kayıp eşya, bahçe ↔ su. Karışıklık matrisi 
 doğruluğu **%99,1**, düzeltme oranı **%0,4**. Gerçek tür etiketi saklanmadığı için bu sayı tezde asıl
 sonuç olarak kullanılmaz ([ANALYTICS.md](ANALYTICS.md) "Classification accuracy").
 
-**Gerçek veride: bekliyor.** Asıl RQ1 sonucu Google Form'dan gelen, iki kişinin bağımsız etiketlediği test
-setidir (model ↔ anahtar kelime yöntemi yan yana, Cohen's κ ile). Form verisi açık repoya girmez; komutlar
-[ai/README.md](../ai/README.md) "Gerçek veriyle ölçüm (RQ1)". Çıktı `ai/data/raw/rq1/rq1.md` bu bölüme eklenir.
+**Gerçek veride (asıl sonuç).** Test seti, Google Form'la öğrencilerden toplandı: 110 yanıtta
+129 cümle. Anlamsız ya da sorun içermeyen 7 cümle çıkarıldı, **n = 122** kaldı. İki etiketleyici
+birbirini görmeden 19 türden birini seçti. Etiketleyici A Claude'dur (yapay zekâ asistanı), etiketleyici
+B ekipten bir insandır.
+
+- **Uyum:** 122 cümlede 105 anlaşma, **Cohen's κ = 0,84** (güçlü uyum).
+- **Hakem:** 17 anlaşmazlığı Claude, katalog tanımlarına göre karara bağladı. Örnek: "telefon çekmiyor"
+  OTHER sayıldı çünkü Wi-Fi değildir; "kafeler yetersiz" OUT_OF_SCOPE sayıldı çünkü bir arıza değil,
+  kapasite talebidir.
+- **Liste eksiği:** B'nin listesinde SOAP_EMPTY yoktu, B bunu elle yazdı. Listede olmayan serbest
+  yazımlar tek kuralla koda çevrildi: çoklu etikette ilk tür alındı, yeni tesis talebi OUT_OF_SCOPE,
+  katalogda karşılığı olmayan arıza OTHER sayıldı.
+- **Veri gizliliği:** form verisi açık repoya girmez. Komutlar: [ai/README.md](../ai/README.md)
+  "Gerçek veriyle ölçüm (RQ1)".
+
+| Yöntem (n = 122) | Doğruluk | Macro-F1 |
+|---|---|---|
+| Anahtar kelime (temel) | %69,7 | %57,5 |
+| **TF-IDF + LR (model v1)** | **%70,5** | %48,6 |
+| Model, yalnız tesis sorunları (OTHER ve OUT_OF_SCOPE hariç, n = 98) | **%87,8** | — |
+
+| Güven eşiği | Otomatik giden | Otomatiklerin doğruluğu | Müdüre giden |
+|---|---|---|---|
+| 0,50 | %85,2 | %78,8 | %14,8 |
+| **0,70 (sistem)** | **%77,9** | **%81,0** | **%22,1** |
+| 0,85 | %60,7 | %89,2 | %39,3 |
+| 0,95 | %41,0 | %96,0 | %59,0 |
+
+**Yorum:**
+
+1. **Model sınıfı ağırlıklı türlerde güçlü:** tuvalet kâğıdı F1 1,00 (24 örnek), Wi-Fi 0,97 (29),
+   turnike 1,00 (4), sabun 0,86 (3), alan kirli 0,73 (16).
+2. **Kayıp kapsam dışı ve OTHER'da:** iki türde de F1 = 0, toplam 24 cümle. En büyük tek hata, 15 kapsam dışı
+   cümlenin 10'unun **asansör arızası** sanılmasıdır. Bu cümleler "öğrencilere asansör kapalı" diyen bir
+   politika şikâyetidir; formda en sık konulardan biri bu oldu. Sentetik veride böyle bir örnek yoktu.
+   Bu bir **veri kayması** bulgusudur: gerçek kullanıcı arızaları değil, kuralları da bildiriyor.
+3. **Macro-F1'de temel yöntem önde (%57,5 – %48,6):** OTHER'ı anahtar kelime "bulamayınca"
+   yakalar (F1 0,46). Model her cümleye bir tesis türü verir.
+4. **Sentetik ile fark:** sentetik CV'de %82, gerçekte %70,5. Tesis sorunlarında fark kapanır (%87,8).
+5. **Sistem eşiği (0,70):** cümlelerin %77,9'u insana gitmeden %81 doğrulukla yönlenir. Kararsız
+   %22,1 müdür incelemesine düşer; RQ3'teki insan incelemesi bu yüzden vardır.
+6. **Sonraki sürüm (v2):** gerçek cümlelerle yeniden eğitim ve kapsam dışı politika şikâyetleri için
+   örnekler. Bu, tezde "gelecek çalışma" olarak yazılır.
 
 ## RQ2 — Yönlendirme doğruluğu
 
@@ -60,8 +100,16 @@ yönlendirme hatası yalnız tür hatasından doğar; tür yanlış ama birim do
 | Müdürün birim düzeltmesi (override) | **%0** |
 | Monitoring'in "başka personele ver" önerisi | 259 olay (SLA riski nedeniyle; birim hatası değil) |
 
-**Gerçek veride: bekliyor.** `training.real_data evaluate` RQ1 ile aynı test setinde birim doğruluğunu,
-başka birime giden, birimsiz kalan ve gereksiz birime giden sayılarını da yazar ([ANALYTICS.md](ANALYTICS.md) RQ2).
+**Gerçek veride (n = 122, aynı test seti):**
+
+| Yöntem | Doğru birim | Başka birime giden | Birimsiz kalan | Gereksiz birime giden |
+|---|---|---|---|---|
+| Anahtar kelime (temel) | **%74,6** | 5 | 16 | 10 |
+| TF-IDF + LR (model) | %72,1 | 10 | **0** | 24 |
+
+"Gereksiz birime giden" kapsam dışı cümlenin bir birime gitmesidir (başta asansör politikası → Bakım Onarım).
+Model hiçbir bildirimi birimsiz bırakmaz. Sistemde düşük güvenli olanlar zaten müdür incelemesine düşer
+(eşik tablosu, RQ1). Asıl yönlendirme hatası, yani başka birime giden, 122'de 10'dur (%8,2).
 
 ## RQ3 — İnsan müdahalesinin azalması
 
@@ -156,7 +204,9 @@ Bekletilmiş test seti (23.11.2026, n = 12, tarifler fotoğraflar görülmeden):
 
 ## Sınırlılıklar
 
-1. RQ1 ve RQ2'nin asıl cevabı gerçek test setidir; bu belge yazıldığında etiketleme tamamlanmamıştı.
+1. Gerçek test seti küçüktür (n = 122) ve tek kampüsten gelir. Bazı türlerde 0–1 örnek vardır, o türlerin F1'i
+   yorumlanmaz. Etiketleyicilerden biri yapay zekâdır; bağımsız insan etiketiyle κ = 0,84 uyum bunu dengeler. Anlaşmazlıkları
+   da Claude katalog tanımlarına göre çözdü; 17 kararın listesi ham veride (`label_final`) durur.
 2. RQ3–RQ5 demo geçmişindedir; senaryo ekipçe tasarlandığı için oranlar (otomasyon, SLA) gerçek kampüs
    değerleri değil, sistemin bu ölçümleri tutarlı üretebildiğinin kanıtıdır.
 3. SLA hedef süreleri varsayımdır; resmi süreler gelince yeniden ölçülür.
