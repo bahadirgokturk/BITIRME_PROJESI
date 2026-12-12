@@ -35,6 +35,7 @@ Production (E7-3) hafta 11'de, staging birkaç hafta sorunsuz çalıştıktan so
 | Render boştayken uyur (15 dk) | İlk istek 30–100 sn sürer (16 Ekim: 97 sn), bu sürede istek zaman aşımına düşebilir; in-process scheduler durur | SLA durumu okuma anında hesaplanır (ARCHITECTURE §6); gerekirse GitHub Actions cron `POST /internal/monitoring/run`; **sunumdan önce servis bir kez açılıp uyandırılır** |
 | RAM ~512 MB | Büyük modeller sığmaz | TF-IDF + LogisticRegression yeterli; `EMBEDDINGS_ENABLED=false` |
 | Yerel LLM yok | Ollama canlıda çalışmaz | `LLM_PROVIDER=none` ile tam çalışır (ADR-2) |
+| Supabase 7 gün boş kalınca durur | Fotoğraf yüklenemez; yalnız proje sahibi uyandırabilir (6 ve 12 Aralık'ta yaşandı) | Yükleme veritabanındaki yedeğe yazılır (`FallbackStorage`, en fazla 10 MB); izleme turu her çağrıda depoya dokunur (`keep_alive`) |
 | Kalıcı disk yok | Yüklenen fotoğraflar yeniden başlatmada kaybolur | `STORAGE_BACKEND=s3` (S3-uyumlu bucket, ör. Supabase Storage) |
 
 **Kurulum adımları (E7-3a, 04.10.2026'da uygulandı):**
