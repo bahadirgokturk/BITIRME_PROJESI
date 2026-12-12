@@ -167,6 +167,8 @@ describe("ReportScreen", () => {
     const item = screen.getByRole("listitem", { name: "sabun.png" });
     const preview = await within(item).findByRole("img", { name: "sabun.png önizleme" });
     expect(preview.getAttribute("src")).toMatch(/^data:image\/png;base64,/);
+    // Dikey fotograf karti buyutup alttaki yazinin ustune tasmasin (telefon kamerasi)
+    expect(preview).toHaveClass("absolute");
   });
 
   it("removes an attached file", async () => {

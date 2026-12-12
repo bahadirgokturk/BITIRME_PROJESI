@@ -104,6 +104,17 @@ describe("searchLocations", () => {
   it("needs every word to match", () => {
     expect(names("amfi wc")).toEqual([]);
   });
+
+  it.each(["E Blok Koridor", "e-kor"])("puts the building that was typed first for %j", (query) => {
+    const corridors = [
+      { name: "A Blok Zemin Kat Koridor", code: "A-Z-KOR", aliases: ["a blok zemin"] },
+      { name: "E Blok Koridor", code: "E-KOR", aliases: [] },
+    ];
+    expect(searchLocations(corridors, query).map((location) => location.name)).toEqual([
+      "E Blok Koridor",
+      "A Blok Zemin Kat Koridor",
+    ]);
+  });
 });
 
 describe("qrLocationId", () => {

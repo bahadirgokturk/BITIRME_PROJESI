@@ -81,13 +81,30 @@ interface SearchableLocation {
   aliases: string[];
 }
 
-// Aramadaki her kelime konumun adinda, kodunda ya da takma adlarinda gecmeli ("b2 wc")
+// Tam kelime, kelime basi ve kelime ici eslesmenin puani: "e blok koridor" yazinca once E Blok gelir
+const EXACT_WORD_SCORE = 2;
+const WORD_START_SCORE = 1;
+
+function wordScore(word: string, tokens: readonly string[]): number {
+  if (tokens.includes(word)) {
+    return EXACT_WORD_SCORE;
+  }
+  return tokens.some((token) => token.startsWith(word)) ? WORD_START_SCORE : 0;
+}
+
+// Aramadaki her kelime konumun adinda, kodunda ya da takma adlarinda gecmeli ("b2 wc").
+// En iyi eslesen basta; puani esit olanlar gelen sirada kalir
 export function searchLocations<T extends SearchableLocation>(locations: readonly T[], query: string): T[] {
   const words = fold(query).split(" ").filter(Boolean);
-  return locations.filter((location) => {
-    const haystack = fold([location.name, location.code, ...location.aliases].join(" "));
-    return words.every((word) => haystack.includes(word));
-  });
+  return locations
+    .map((location) => ({ location, text: fold([location.name, location.code, ...location.aliases].join(" ")) }))
+    .filter(({ text }) => words.every((word) => text.includes(word)))
+    .map(({ location, text }) => {
+      const tokens = text.split(" ");
+      return { location, score: words.reduce((sum, word) => sum + wordScore(word, tokens), 0) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(({ location }) => location);
 }
 
 // QR adresindeki ?location= degeri: yalniz pozitif tam sayi kabul edilir, gerisi "bulunamadi" sayilir
