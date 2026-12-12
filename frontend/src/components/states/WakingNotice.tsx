@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 // Uyanik sunucu 1-2 sn'de cevap verir; bundan uzun bekleme ucretsiz sunucunun uyandigini gosterir (30-90 sn)
 const SLOW_AFTER_MS = 4_000;
 
-// Bekleme uzarsa sebebini soyler: bos "Yükleniyor…" ekrani bozuk sanilmasin
+// Bekleme uzarsa sebebini soyler: bos yukleniyor ekrani bozuk sanilmasin
 export function WakingNotice() {
   const [slow, setSlow] = useState(false);
 
