@@ -90,24 +90,25 @@ B ekipten bir insandır.
 
 ### Gerçek cümlelerle yeniden eğitim (model v2, 13.12.2026)
 
-Etiketli 122 cümle sentetik verinin yanına eklendi; her biri müdür düzeltmesi gibi 5 örnek ağırlığındadır
-(`FEEDBACK_REPEAT`, bu deneyden önce belirlenmişti). **Ölçüm 5 katlı çapraz doğrulamadır:** her cümleyi, onu eğitimde
+Etiketli 122 cümle sentetik verinin yanına eklendi; her biri 2 örnek ağırlığındadır
+(`REAL_REPEAT`). Ağırlık 1, 2, 3 ve 5 ile denendi: doğruluk birbirine yakın (%75–%78), ama 3 ve üstünde formda az geçen
+türlerin en sade cümleleri ("tuvalette sabun bitmiş") eşiğin altına düşüp gereksiz yere müdüre gidiyor. **Ölçüm 5 katlı çapraz doğrulamadır:** her cümleyi, onu eğitimde
 görmemiş bir model tahmin eder; aynı cümlenin kopyaları aynı parçadadır. Beş farklı bölmenin ortalaması yazılır.
 
 | Aynı 122 cümle | v1 (yalnız sentetik) | v2 (sentetik + gerçek) |
 |---|---|---|
-| Doğruluk | %70,5 | **%77,5** (bölmelere göre %75,4–%79,5) |
-| Macro-F1 | %48,6 | **%53,1** |
-| Tesis sorunları (n = 98) | %87,8 | %85,7 |
-| OTHER ve OUT_OF_SCOPE (n = 24) | %0 | **%44,2** |
-| 0,70 eşiğinde otomatik giden | %77,9 | %63,9 |
-| **Otomatik gidenlerin doğruluğu** | %81,0 | **%94,6** |
+| Doğruluk | %70,5 | **%76,9** (bölmelere göre %76,2–%78,7) |
+| Macro-F1 | %48,6 | **%51,2** |
+| Tesis sorunları (n = 98) | %87,8 | %88,0 |
+| OTHER ve OUT_OF_SCOPE (n = 24) | %0 | **%31,7** |
+| 0,70 eşiğinde otomatik giden | %77,9 | %66,9 |
+| **Otomatik gidenlerin doğruluğu** | %81,0 | **%94,1** |
 
 **Yorum:** v2 emin olmadığında bunu bilir. Yanlış birime kendiliğinden giden bildirim beşte birden yaklaşık yirmide
-bire iner; karşılığında müdüre daha çok bildirim (%22 → %36) düşer. Eşik 0,60 yapılırsa otomatik pay %74,6, doğruluk
-%91,2 olur. Tesis sorunlarındaki %2'lik düşüş 98 cümlede 2 cümledir. OTHER hâlâ zayıftır (9 örnek).
+bire iner; karşılığında müdüre daha çok bildirim (%22 → %33) düşer. Eşik 0,60 yapılırsa otomatik pay %76,1, doğruluk
+%92,0 olur. OTHER hâlâ zayıftır (9 örnek).
 
-**Sınır:** çapraz doğrulama aynı formun cümleleriyle yapıldı; yeni toplanacak cümlelerle yeniden ölçülmelidir.
+**Sınır:** ağırlık aynı cümlelerde seçildiği için sonuç biraz iyimser olabilir; çapraz doğrulama da aynı formun cümleleriyle yapıldı; yeni toplanacak cümlelerle yeniden ölçülmelidir.
 **Gizlilik:** model dosyası açık repodadır ve kelime listesi içerir. Sentetik veride olmayan bir kelime ancak en az
 3 farklı cümlede geçiyorsa eğitime girer (`ai/training/real_training.py`).
 

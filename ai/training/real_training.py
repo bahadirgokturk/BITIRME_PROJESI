@@ -18,12 +18,12 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from generators.synthesize import Sample
 from training.classifier import build_pipeline, prediction_report
-from training.feedback import FEEDBACK_REPEAT
 from training.normalization import normalize
 from training.real_eval import DEFAULT_THRESHOLDS, SHARE_DIGITS, threshold_table
 
-# Form cumlesi de mudur duzeltmesi gibi insan dogrulamali gercek ornektir: ayni agirlik
-REAL_REPEAT = FEEDBACK_REPEAT
+# Bir form cumlesi kac sentetik ornek agirliginda. 1, 2, 3 ve 5 denendi: dogruluk yakin, ama 3 ve
+# ustunde formda az gecen turlerin sade cumleleri ("tuvalette sabun bitmis") esigin altina dusuyor
+REAL_REPEAT = 2
 REAL_GROUP_PREFIX = "REAL#"
 # Uc farkli cumlede gecen kelime tek bir kisiyi ele vermez (ad, takma ad, oda numarasi elenir)
 MIN_PEOPLE_PER_WORD = 3
