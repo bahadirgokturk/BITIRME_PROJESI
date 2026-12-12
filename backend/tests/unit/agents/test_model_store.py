@@ -11,11 +11,22 @@ def test_shipped_model_loads_and_reads_everyday_text() -> None:
     loaded = load_classifier(CLASSIFIER_DIR)
 
     assert loaded is not None
-    assert loaded.version == "1.0"
+    assert loaded.version == "2.0"
     assert len(loaded.pipeline.classes_) == 19
     # Model metni backend'in normalize()'i ile isler (egitimle ayni)
     predicted = loaded.pipeline.predict(["TUVALETTE SABUN KALMAMIŞ", "eduroam bağlanmıyor"])
     assert list(predicted) == ["SOAP_EMPTY", "WIFI_FAILURE"]
+
+
+def test_shipped_model_does_not_take_a_policy_complaint_for_a_fault() -> None:
+    # v1 "asansor" kelimesini gorunce ariza diyordu; gercek cumlelerle egitilen v2 ayirir
+    loaded = load_classifier(CLASSIFIER_DIR)
+
+    assert loaded is not None
+    predicted = loaded.pipeline.predict(
+        ["Asansörü öğrenciler kullanamıyor", "Asansör çalışmıyor, 3. katta kaldı"]
+    )
+    assert list(predicted) == ["OUT_OF_SCOPE", "ELEVATOR_FAILURE"]
 
 
 def test_missing_model_means_rules_only(tmp_path: Path) -> None:

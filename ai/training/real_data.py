@@ -56,6 +56,11 @@ def _read_sheet(path: Path) -> list[dict[str, str]]:
         return [{key: value or "" for key, value in row.items()} for row in csv.DictReader(handle)]
 
 
+def labelled_sentences(sheet: Path) -> list[tuple[str, str]]:
+    """Nihai etiketli gercek cumleler: (metin, tur kodu)."""
+    return [(row["text"], row["label"]) for row in final_labels(_read_sheet(sheet), _known_codes())]
+
+
 def prepare(form: Path, out: Path) -> int:
     sheet = prepare_sheet(form.read_text(encoding="utf-8-sig"))
     # utf-8-sig: Excel Turkce karakterleri dogru acsin

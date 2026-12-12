@@ -86,8 +86,30 @@ B ekipten bir insandır.
 4. **Sentetik ile fark:** sentetik CV'de %82, gerçekte %70,5. Tesis sorunlarında fark kapanır (%87,8).
 5. **Sistem eşiği (0,70):** cümlelerin %77,9'u insana gitmeden %81 doğrulukla yönlenir. Kararsız
    %22,1 müdür incelemesine düşer; RQ3'teki insan incelemesi bu yüzden vardır.
-6. **Sonraki sürüm (v2):** gerçek cümlelerle yeniden eğitim ve kapsam dışı politika şikâyetleri için
-   örnekler. Bu, tezde "gelecek çalışma" olarak yazılır.
+6. **Sonraki sürüm (v2):** gerçek cümlelerle yeniden eğitim. Yapıldı, sonuç aşağıda.
+
+### Gerçek cümlelerle yeniden eğitim (model v2, 13.12.2026)
+
+Etiketli 122 cümle sentetik verinin yanına eklendi; her biri müdür düzeltmesi gibi 5 örnek ağırlığındadır
+(`FEEDBACK_REPEAT`, bu deneyden önce belirlenmişti). **Ölçüm 5 katlı çapraz doğrulamadır:** her cümleyi, onu eğitimde
+görmemiş bir model tahmin eder; aynı cümlenin kopyaları aynı parçadadır. Beş farklı bölmenin ortalaması yazılır.
+
+| Aynı 122 cümle | v1 (yalnız sentetik) | v2 (sentetik + gerçek) |
+|---|---|---|
+| Doğruluk | %70,5 | **%77,5** (bölmelere göre %75,4–%79,5) |
+| Macro-F1 | %48,6 | **%53,1** |
+| Tesis sorunları (n = 98) | %87,8 | %85,7 |
+| OTHER ve OUT_OF_SCOPE (n = 24) | %0 | **%44,2** |
+| 0,70 eşiğinde otomatik giden | %77,9 | %63,9 |
+| **Otomatik gidenlerin doğruluğu** | %81,0 | **%94,6** |
+
+**Yorum:** v2 emin olmadığında bunu bilir. Yanlış birime kendiliğinden giden bildirim beşte birden yaklaşık yirmide
+bire iner; karşılığında müdüre daha çok bildirim (%22 → %36) düşer. Eşik 0,60 yapılırsa otomatik pay %74,6, doğruluk
+%91,2 olur. Tesis sorunlarındaki %2'lik düşüş 98 cümlede 2 cümledir. OTHER hâlâ zayıftır (9 örnek).
+
+**Sınır:** çapraz doğrulama aynı formun cümleleriyle yapıldı; yeni toplanacak cümlelerle yeniden ölçülmelidir.
+**Gizlilik:** model dosyası açık repodadır ve kelime listesi içerir. Sentetik veride olmayan bir kelime ancak en az
+3 farklı cümlede geçiyorsa eğitime girer (`ai/training/real_training.py`).
 
 ## RQ2 — Yönlendirme doğruluğu
 

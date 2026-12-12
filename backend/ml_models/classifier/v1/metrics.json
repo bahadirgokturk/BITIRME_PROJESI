@@ -1,9 +1,11 @@
 {
   "model": "classification",
-  "version": "1.0",
+  "version": "2.0",
   "algorithm": "tfidf(char_wb 2-5 + word 1-2) + logistic_regression(balanced) + sigmoid calibration",
   "sklearn_version": "1.9.1",
   "seed": 42,
+  "feedback_samples": 0,
+  "real_samples": 120,
   "classes": [
     "ACCESS_CONTROL_FAILURE",
     "AIR_CONDITIONER_FAILURE",
@@ -600,8 +602,145 @@
     "accuracy_std": 0.0312,
     "macro_f1_std": 0.0325,
     "latency_ms": {
-      "p50": 14.754,
-      "p95": 23.929
+      "p50": 4.223,
+      "p95": 5.625
+    }
+  },
+  "real_evaluation": {
+    "n": 122,
+    "folds": 5,
+    "repeats": 5,
+    "accuracy": 0.7754,
+    "accuracy_min": 0.7541,
+    "accuracy_max": 0.7951,
+    "macro_f1": 0.5305,
+    "thresholds": [
+      {
+        "threshold": 0.5,
+        "auto_share": 0.859,
+        "auto_accuracy": 0.8664,
+        "review_share": 0.141
+      },
+      {
+        "threshold": 0.55,
+        "auto_share": 0.8049,
+        "auto_accuracy": 0.888,
+        "review_share": 0.1951
+      },
+      {
+        "threshold": 0.6,
+        "auto_share": 0.7459,
+        "auto_accuracy": 0.9121,
+        "review_share": 0.2541
+      },
+      {
+        "threshold": 0.65,
+        "auto_share": 0.6885,
+        "auto_accuracy": 0.9357,
+        "review_share": 0.3115
+      },
+      {
+        "threshold": 0.7,
+        "auto_share": 0.6393,
+        "auto_accuracy": 0.9462,
+        "review_share": 0.3607
+      },
+      {
+        "threshold": 0.75,
+        "auto_share": 0.5738,
+        "auto_accuracy": 0.9486,
+        "review_share": 0.4262
+      },
+      {
+        "threshold": 0.8,
+        "auto_share": 0.5115,
+        "auto_accuracy": 0.9712,
+        "review_share": 0.4885
+      },
+      {
+        "threshold": 0.85,
+        "auto_share": 0.4492,
+        "auto_accuracy": 0.9854,
+        "review_share": 0.5508
+      },
+      {
+        "threshold": 0.9,
+        "auto_share": 0.3492,
+        "auto_accuracy": 0.9953,
+        "review_share": 0.6508
+      },
+      {
+        "threshold": 0.95,
+        "auto_share": 0.0852,
+        "auto_accuracy": 1.0,
+        "review_share": 0.9148
+      }
+    ],
+    "recall": {
+      "ACCESS_CONTROL_FAILURE": {
+        "support": 4,
+        "recall": 1.0
+      },
+      "AIR_CONDITIONER_FAILURE": {
+        "support": 3,
+        "recall": 0.6667
+      },
+      "AREA_DIRTY": {
+        "support": 16,
+        "recall": 0.725
+      },
+      "CAFETERIA_ISSUE": {
+        "support": 5,
+        "recall": 1.0
+      },
+      "COMPUTER_FAILURE": {
+        "support": 1,
+        "recall": 0.0
+      },
+      "ELECTRICAL_FAILURE": {
+        "support": 1,
+        "recall": 0.0
+      },
+      "ELEVATOR_FAILURE": {
+        "support": 1,
+        "recall": 1.0
+      },
+      "FURNITURE_DAMAGE": {
+        "support": 6,
+        "recall": 0.6667
+      },
+      "GREEN_AREA": {
+        "support": 1,
+        "recall": 0.0
+      },
+      "OTHER": {
+        "support": 9,
+        "recall": 0.1111
+      },
+      "OUT_OF_SCOPE": {
+        "support": 15,
+        "recall": 0.64
+      },
+      "PROJECTOR_FAILURE": {
+        "support": 1,
+        "recall": 1.0
+      },
+      "SOAP_EMPTY": {
+        "support": 3,
+        "recall": 0.6667
+      },
+      "TOILET_PAPER_EMPTY": {
+        "support": 24,
+        "recall": 1.0
+      },
+      "WATER_LEAK": {
+        "support": 3,
+        "recall": 0.3333
+      },
+      "WIFI_FAILURE": {
+        "support": 29,
+        "recall": 0.9793
+      }
     }
   }
 }
