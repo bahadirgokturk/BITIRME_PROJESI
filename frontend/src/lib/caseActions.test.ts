@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CASES } from "@/mocks/caseFixtures";
 
 import {
+  canAddReportFiles,
   closedCaseActions,
   isValidReopenReason,
   ratingLabel,
@@ -68,5 +69,17 @@ describe("reportedByText", () => {
 
   it("says nothing when only the reporter reported it", () => {
     expect(reportedByText(0)).toBeNull();
+  });
+});
+
+describe("canAddReportFiles", () => {
+  it.each([
+    ["NEEDS_INFO", true],
+    ["IN_PROGRESS", true],
+    ["CLOSED", false],
+    ["MERGED", false],
+    ["REJECTED", false],
+  ] as const)("decides for a %s case: %s", (status, allowed) => {
+    expect(canAddReportFiles(status)).toBe(allowed);
   });
 });

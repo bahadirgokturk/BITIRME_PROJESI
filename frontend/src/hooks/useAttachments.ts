@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { apiGet, apiGetBlob } from "@/lib/api/client";
+import { apiGet, apiGetBlob, apiRequest } from "@/lib/api/client";
 import type { components } from "@/lib/api/types";
 
 export type AttachmentRead = components["schemas"]["AttachmentRead"];
@@ -13,6 +13,36 @@ export function useCaseEvidence(caseId: number) {
     queryKey: caseAttachmentsKey(caseId),
     queryFn: () => apiGet<AttachmentRead[]>(`/cases/${caseId}/attachments`),
     select: (items) => items.filter((item) => item.kind === "EVIDENCE"),
+  });
+}
+
+// Bildirenin yukledigi dosyalar (kind REPORT): kendi bildirim detayinda ve personelin gorev kartinda
+export function useReportFiles(caseId: number) {
+  return useQuery({
+    queryKey: caseAttachmentsKey(caseId),
+    queryFn: () => apiGet<AttachmentRead[]>(`/cases/${caseId}/attachments`),
+    select: (items) => items.filter((item) => item.kind === "REPORT"),
+  });
+}
+
+// Dosyanin turunu (bildirim fotografi / kanit) backend yukleyenin rolunden belirler
+export function uploadCaseFile(caseId: number, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiRequest<AttachmentRead>(`/cases/${caseId}/attachments`, { method: "POST", body: form });
+}
+
+// Acik bildirime sonradan dosya ekleme: bildirenin unuttugu fotograf ya da personelin is sonrasi fotografi
+export function useAddCaseFiles(caseId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (files: File[]) => {
+      for (const file of files) {
+        await uploadCaseFile(caseId, file);
+      }
+      return files.length;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: caseAttachmentsKey(caseId) }),
   });
 }
 

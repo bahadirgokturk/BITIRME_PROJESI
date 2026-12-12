@@ -25,6 +25,13 @@ export function ratingLabel(rating: Rating): string {
   return `${rating} / ${RATINGS.length} · ${RATING_WORDS[rating]}`;
 }
 
+// Biten, birlestirilen ya da reddedilen bildirime kimse bakmaz: sonradan eklenen fotograf gorulmezdi
+const FINISHED: readonly CaseRead["status"][] = ["CLOSED", "MERGED", "REJECTED"];
+
+export function canAddReportFiles(status: CaseRead["status"]): boolean {
+  return !FINISHED.includes(status);
+}
+
 export interface ClosedCaseActions {
   canRate: boolean;
   canReopen: boolean;

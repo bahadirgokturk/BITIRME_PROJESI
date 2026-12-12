@@ -197,9 +197,9 @@ describe("TaskDetail", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("shows the evidence photos of a completed task", async () => {
+  it("shows the report and evidence photos of a completed task", async () => {
     const done = { ...IN_PROGRESS, id: 777, status: "COMPLETED", completed_at: new Date().toISOString() };
-    const photo = (id: number, kind: string) => ({ id, case_id: done.case_id, kind, url: `/api/v1/attachments/${id}` });
+    const photo = (id: number, kind: string) => ({ id, case_id: done.case_id, kind, mime_type: "image/jpeg", url: `/api/v1/attachments/${id}` });
     server.use(
       http.get(apiUrl("/tasks/777"), () => HttpResponse.json(done)),
       http.get(apiUrl(`/cases/${done.case_id}/attachments`), () =>
@@ -211,7 +211,9 @@ describe("TaskDetail", () => {
     renderDetail(777);
 
     expect(await screen.findByRole("img", { name: "Kanıt fotoğrafı 2" })).toHaveAttribute("src", "blob:kanit");
-    expect(screen.getAllByRole("img")).toHaveLength(2);
+    // Gorevli bildirenin fotografini da gorur
+    expect(await screen.findByRole("img", { name: "Bildirim fotoğrafı 1" })).toBeInTheDocument();
+    expect(screen.getAllByRole("img")).toHaveLength(3);
     expect(screen.getByText("Kanıt fotoğrafları")).toBeInTheDocument();
   });
 
