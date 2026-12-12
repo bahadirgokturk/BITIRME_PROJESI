@@ -248,6 +248,10 @@ MERGED sabit metinle anlatılır ("Aynı sorun zaten bildirilmiş, oraya eklendi
   Agent adları, güven skorları, iç notlar reporter'a **gösterilmez**.
   Zaman çizelgesi 5 ya da daha fazla adımsa kapalı gelir: son 3 adım görünür, üstte "N önceki adımı göster";
   açılınca "Önceki adımları gizle". Kural: `collapsedTimeline` (`lib/timeline.ts`).
+- **Fotoğraflar** (`ReporterPhotos`): bildirenin yüklediği fotoğraflar küçük görsel olarak görünür. Bildirim açıkken
+  "Fotoğraf ya da video ekle" ile unutulan dosya sonradan eklenir (formla aynı kurallar, toplam 5 dosya; sınır
+  dolunca düğme çıkmaz). Kapanan, birleştirilen ve reddedilen bildirime eklenmez (`canAddReportFiles`); fotoğraf da
+  yoksa bölüm gösterilmez. Personel bu fotoğrafları görev kartında "Bildirim fotoğrafları" altında görür.
 - Ek bilgi istenen bildirimde (NEEDS_INFO) ilerleme çubuğu yerine soru + yanıt kutusu gösterilir.
 - Aynı sorunu başkaları da bildirdiyse (bildirimlerin bu bildirime eklendiyse) durumun altında "Bu sorunu siz dahil
   N kişi bildirdi." yazar (`duplicate_count + 1`; `reportedByText`, Figma: DuplicateNote).
@@ -281,7 +285,7 @@ MERGED sabit metinle anlatılır ("Aynı sorun zaten bildirilmiş, oraya eklendi
   tamamlanmaz. Tamamlanan görevin sonuç kartında kanıt fotoğrafları küçük görsel olarak gösterilir.
 - **Yeni stil detay (Figma: 08 Yeni Stil (A)):** iş kartında iş adı ve açıklama, altında satır satır birim, öncelik,
   atanma. İş sürerken (`IN_PROGRESS`) kartın altında **"İş sonrası fotoğraf ekle"**: seçilen fotoğraf tamamlamayı
-  beklemeden kanıt olarak yüklenir (aynı kurallar, `useAddWorkPhotos`), eklenenler kartta görünür. Görev açıkken
+  beklemeden kanıt olarak yüklenir (aynı kurallar, `useAddCaseFiles`), eklenenler kartta görünür. Görev açıkken
   hedef süre geçtiyse (`sla_status = BREACHED`) üstte kırmızı kutu: "Hedef süre geçti. İşi bitirdiysen
   "Tamamla"ya bas; bitmediyse yorumla durumu yaz." (`isOverdue`, `lib/tasks.ts`).
 - Eksik kanıt: Resolution Agent işi yetersiz bulursa görev `IN_PROGRESS`'e geri döner. Detayda sarı kutu

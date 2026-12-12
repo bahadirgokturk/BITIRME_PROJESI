@@ -44,12 +44,13 @@ export interface FileSelection {
   problem: string | null;
 }
 
-// Secilen dosyalari listeye ekler; kullanilamayan dosya atlanir ve ilk sorun bildirilir
-export function addFiles(current: File[], picked: File[]): FileSelection {
+// Secilen dosyalari listeye ekler; kullanilamayan dosya atlanir ve ilk sorun bildirilir.
+// limit: bildirimde zaten dosya varsa kalan yer
+export function addFiles(current: File[], picked: File[], limit = REPORT_MAX_FILES): FileSelection {
   const usable = picked.filter((file) => fileProblem(file) === null);
   const rejected = picked.find((file) => fileProblem(file) !== null);
-  const files = [...current, ...usable].slice(0, REPORT_MAX_FILES);
-  if (current.length + usable.length > REPORT_MAX_FILES) {
+  const files = [...current, ...usable].slice(0, limit);
+  if (current.length + usable.length > limit) {
     return { files, problem: `En fazla ${REPORT_MAX_FILES} dosya eklenebilir.` };
   }
   return { files, problem: rejected ? fileProblem(rejected) : null };
