@@ -115,7 +115,7 @@ export const DECISIONS: Record<number, Decision[]> = {
       confidence: null,
       reasons: [
         { code: "SAFETY_KEYWORD", message: "‘kıvılcım’ kelimesi → güvenlik", weight: 30 },
-        { code: "SAFETY_FLOOR", message: "Metinde güvenlik açısından kritik ifade var; öncelik en az CRITICAL." },
+        { code: "SAFETY_FLOOR", message: "Metinde güvenlik açısından kritik ifade var; öncelik en yüksek." },
       ],
       output: {},
       model: "rules@1.0",

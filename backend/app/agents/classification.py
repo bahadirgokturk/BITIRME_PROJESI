@@ -14,6 +14,7 @@ from typing import Any, ClassVar
 from pydantic import BaseModel
 
 from app.agents.base import RULES_MODEL, AgentContext, AgentResult, Reason, timed
+from app.agents.labels import term_label
 from app.agents.text import normalize
 from app.models.enums import CaseCategory
 
@@ -77,7 +78,8 @@ class ClassificationOutput(BaseModel):
 @dataclass(frozen=True)
 class _Decision:
     output: ClassificationOutput
-    confidence: float
+    # None: turu model degil guvenlik kurali secti; modelin o ture verdigi olasilik yaniltir
+    confidence: float | None
     reasons: list[Reason]
     model: str
 
@@ -125,7 +127,8 @@ class ClassificationAgent:
             safety_override=override_reason is not None,
             safety_term=rule[0] if rule else None,
         )
-        return _Decision(output=output, confidence=chosen.probability, reasons=reasons, model=model)
+        confidence = None if override_reason else chosen.probability
+        return _Decision(output=output, confidence=confidence, reasons=reasons, model=model)
 
 
 def _model_candidates(
@@ -173,7 +176,7 @@ def _apply_safety(
     probability = next((c.probability for c in candidates if c.code == code), 0.0)
     reason = Reason(
         code="SAFETY_RULE",
-        message=f"Metinde güvenlik açısından kritik ifade var: {term}",
+        message=f"Metinde güvenlik açısından kritik ifade var: {term_label(term)}",
         evidence={"term": term, "model_choice": chosen.code},
     )
     return Candidate(code=code, probability=probability), reason

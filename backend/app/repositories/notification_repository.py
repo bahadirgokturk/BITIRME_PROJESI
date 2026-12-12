@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.core.constants import DEMO_EMAIL_DOMAIN
 from app.models import Case, CaseEvent, Notification, User
 from app.models.enums import CaseEventType, CaseStatus, UserRole
 from app.schemas.common import PageParams
@@ -105,7 +106,10 @@ def info_requester(session: Session, case_id: int) -> int | None:
 def pending_email(
     session: Session, since: datetime, limit: int
 ) -> Sequence[tuple[Notification, User]]:
-    """E-postasi gonderilmemis, okunmamis ve `since`'ten yeni bildirimler; aktif kullanicilarin."""
+    """E-postasi gonderilmemis, okunmamis ve `since`'ten yeni bildirimler; aktif kullanicilarin.
+
+    Demo ziyaretcilerinin adresi uydurmadir: gonderilirse geri doner, gonderici itibari duser.
+    """
     rows = session.execute(
         select(Notification, User)
         .join(User, Notification.user_id == User.id)
@@ -114,6 +118,7 @@ def pending_email(
             Notification.read_at.is_(None),
             Notification.created_at >= since,
             User.is_active.is_(True),
+            User.email.not_like(f"%@{DEMO_EMAIL_DOMAIN}"),
         )
         .order_by(Notification.created_at, Notification.id)
         .limit(limit)

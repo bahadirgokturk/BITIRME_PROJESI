@@ -15,6 +15,7 @@ from app.models.notification import Notification
 from app.models.organization import Organization
 from app.models.refresh_token import RefreshToken
 from app.models.sla_rule import SlaRule
+from app.models.stored_file import StoredFile
 from app.models.task import Task
 from app.models.user import User
 
@@ -35,6 +36,7 @@ __all__ = [
     "Organization",
     "RefreshToken",
     "SlaRule",
+    "StoredFile",
     "Task",
     "User",
 ]

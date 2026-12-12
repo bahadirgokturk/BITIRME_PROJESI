@@ -7,6 +7,8 @@ HTTP_ERROR = "İstek işlenemedi."
 NOT_IMPLEMENTED = "Bu özellik henüz hazır değil."
 # Yanlis e-posta ile yanlis parola ayni mesaji alir: kayitli e-postalar disaridan anlasilamaz
 INVALID_CREDENTIALS = "E-posta veya parola hatalı."
+DEMO_LIMIT = "Bugünkü demo hesabı sınırına ulaşıldı. Lütfen standdaki ekipten yardım isteyin."
+DEMO_CASE_LIMIT = "Demo hesabıyla en fazla {limit} bildirim gönderilebilir."
 TOO_MANY_LOGIN_ATTEMPTS = "Çok fazla hatalı giriş denemesi. Lütfen biraz sonra tekrar deneyin."
 FORBIDDEN = "Bu işlem için yetkiniz yok."
 DUPLICATE_CODE = "Bu kod zaten kullanılıyor."

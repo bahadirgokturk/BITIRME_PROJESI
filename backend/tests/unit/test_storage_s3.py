@@ -8,11 +8,18 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from botocore.exceptions import EndpointConnectionError
 from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import StorageUnavailableError
-from app.storage import InvalidStorageKeyError, LocalStorage, S3Storage, build_storage
+from app.storage import (
+    FallbackStorage,
+    InvalidStorageKeyError,
+    LocalStorage,
+    S3Storage,
+    build_storage,
+)
 
 KEY = "42/" + "a" * 32 + ".jpg"
 BASE = {"database_url": "postgresql://u:p@db/x", "jwt_secret": "x" * 40}
@@ -73,6 +80,18 @@ def test_bucket_refusing_the_upload_is_a_503_not_a_crash() -> None:
     assert error.value.status == 503
 
 
+def test_network_error_is_unavailable_too() -> None:
+    client = FakeS3()
+
+    def unreachable(**_: Any) -> None:
+        raise EndpointConnectionError(endpoint_url="https://abc.supabase.co")
+
+    client.get_object = unreachable  # type: ignore[assignment, method-assign]
+
+    with pytest.raises(StorageUnavailableError):
+        S3Storage(client, "kova").read(KEY)
+
+
 def test_missing_object_behaves_like_a_missing_local_file() -> None:
     with pytest.raises(FileNotFoundError):
         S3Storage(FakeS3(), "kova").read(KEY)
@@ -104,7 +123,8 @@ def test_s3_backend_builds_a_bucket_storage(monkeypatch: pytest.MonkeyPatch) -> 
 
     storage = build_storage(Settings(**BASE, **S3_SETTINGS))
 
-    assert isinstance(storage, S3Storage)
+    # Bucket'a ulasilamazsa fotograf veritabanina yazilir
+    assert isinstance(storage, FallbackStorage)
     assert seen["endpoint"] == S3_SETTINGS["s3_endpoint_url"]
 
 

@@ -84,8 +84,10 @@ def test_safety_words_override_a_harmless_prediction() -> None:
     assert result.decision == "ELECTRICAL_FAILURE"
     assert result.output.safety_override is True
     assert result.output.safety_term == "kivilcim"
-    assert result.confidence == pytest.approx(0.15)
-    assert "SAFETY_RULE" in {r.code for r in result.reasons}
+    # Karari model vermedi: "Guven %15" yaniltir, gosterilmez
+    assert result.confidence is None
+    rule = next(r for r in result.reasons if r.code == "SAFETY_RULE")
+    assert rule.message.endswith("kıvılcım")
 
 
 def test_safety_rule_keeps_a_prediction_that_is_already_safety_related() -> None:

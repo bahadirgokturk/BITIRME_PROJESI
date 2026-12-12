@@ -76,6 +76,12 @@ def login(
     return _token_response(response, tokens, settings)
 
 
+@router.post("/demo", responses={HTTPStatus.NOT_FOUND: {"model": ErrorRead}})
+def enter_demo(response: Response, service: Auth, settings: AppSettings) -> TokenRead:
+    """Afisteki QR: sifresiz, gecici ogrenci hesabi. DEMO_LOGIN_ENABLED kapaliyken 404."""
+    return _token_response(response, service.enter_demo(), settings)
+
+
 @router.post("/refresh")
 def refresh(
     response: Response, service: Auth, settings: AppSettings, refresh_token: RefreshCookie = None

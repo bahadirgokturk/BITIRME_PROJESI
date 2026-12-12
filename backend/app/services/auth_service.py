@@ -21,7 +21,12 @@ from app.core import messages
 from app.core.clock import Clock
 from app.core.config import Settings
 from app.core.constants import REFRESH_REUSE_GRACE_SECONDS
-from app.core.errors import SamePasswordError, UnauthorizedError, WrongPasswordError
+from app.core.errors import (
+    NotFoundError,
+    SamePasswordError,
+    UnauthorizedError,
+    WrongPasswordError,
+)
 from app.core.security import (
     AccessTokenClaims,
     InvalidTokenError,
@@ -37,6 +42,7 @@ from app.models.enums import AuditEntity
 from app.repositories import refresh_token_repository, user_repository
 from app.repositories.refresh_token_repository import NewToken
 from app.schemas.user import PasswordChange, UserRead
+from app.services import demo_visitor
 from app.services.audit import PASSWORD_CHANGED, Auditor
 from app.services.login_rate_limiter import LoginRateLimiter
 
@@ -79,6 +85,17 @@ class AuthService:
         user.last_login_at = now
         # Her giris yeni bir oturum zinciri baslatir
         tokens, _ = self._issue(user, uuid.uuid4())
+        self._session.commit()
+        return tokens
+
+    def enter_demo(self) -> IssuedTokens:
+        """Sifresiz demo girisi: ziyaretciye yeni hesap acilir (services/demo_visitor.py)."""
+        if not self._settings.demo_login_enabled:
+            raise NotFoundError()
+        now = self._clock.now()
+        visitor = demo_visitor.create(self._session, now)
+        visitor.last_login_at = now
+        tokens, _ = self._issue(visitor, uuid.uuid4())
         self._session.commit()
         return tokens
 

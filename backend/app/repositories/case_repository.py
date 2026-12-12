@@ -79,6 +79,10 @@ def find_by_idempotency_key(session: Session, reporter_id: int, key: str) -> Cas
     ).one_or_none()
 
 
+def count_by_reporter(session: Session, reporter_id: int) -> int:
+    return session.scalar(select(func.count()).where(Case.reporter_id == reporter_id)) or 0
+
+
 def add_event(session: Session, event: CaseEvent) -> None:
     session.add(event)
     session.flush()

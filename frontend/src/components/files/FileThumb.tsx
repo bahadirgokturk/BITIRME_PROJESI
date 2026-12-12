@@ -40,8 +40,9 @@ function FileThumb({ file, onRemove }: { file: File; onRemove: () => void }) {
   return (
     <li aria-label={file.name} className="relative grid size-18 place-items-center rounded-lg border bg-muted">
       {preview ? (
+        // absolute: dikey fotograf kartin satirini buyutup alttaki yazinin ustune tasmasin
         // eslint-disable-next-line @next/next/no-img-element -- cihazdaki dosya; Next Image optimize edemez
-        <img src={preview} alt={`${file.name} önizleme`} className="size-full rounded-lg object-cover" />
+        <img src={preview} alt={`${file.name} önizleme`} className="absolute inset-0 size-full rounded-lg object-cover" />
       ) : (
         <Icon aria-hidden className="size-6 text-muted-foreground" />
       )}

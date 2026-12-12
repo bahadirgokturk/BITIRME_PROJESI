@@ -128,6 +128,7 @@ Orchestrator sıralı ve basittir (Python fonksiyonları). LangChain/LangGraph k
   Karakter n-gram, Türkçe eklemeli yapıya ("sabunluk", "sabunu", "sabunlar") lemmatizer olmadan dayanıklıdır.
 - **Kural katmanı:** Güvenlik sözlüğü eşleşirse (kıvılcım, yangın…) model sonucu ne olursa olsun
   `ELECTRICAL_FAILURE`/`SECURITY_INCIDENT` adayına yükseltilir ve gerekçeye `SAFETY_RULE` eklenir.
+  Bu durumda güven skoru boş bırakılır: türü model değil kural seçmiştir.
 - **Kapsam dışı:** idari hizmet talepleri (transkript, kayıt, maaş) `OUT_OF_SCOPE` sınıfına düşer; görev
   oluşturulmaz, kullanıcıya ilgili birim gösterilir ([DEPARTMENTS.md](DEPARTMENTS.md) bölüm 1).
 - **Çıktı:** `case_type_code, category, confidence, top_k[{code, prob}], explanation.top_features[]`
