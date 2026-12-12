@@ -58,9 +58,19 @@ uv run python -m training.train_classifier --version 2.0 --out models/classifier
 uv run python -m training.real_data compare --sheet data/raw/etiket.csv --out data/raw/rq1 --model v1=models/classifier/v1/model.joblib --model v2=models/classifier/v2/model.joblib
 ```
 
-`metrics.json` içinde `version`, `feedback_samples` ve ölçüm verisi `synthetic-template-cv+feedback` olarak yazılır.
-Backend şu an `ml_models/classifier/v1` klasörünü yükler (`app/agents/model_store.py` `CLASSIFIER_DIR`); v2 gerçek
-veride v1'den iyi çıkarsa o klasöre yayınlanır (`--publish ../backend/ml_models/classifier/v1`, `metrics.json` sürümü 2.0 yazar).
+**Yayındaki model 2.0** müdür düzeltmeleriyle değil, etiketli form cümleleriyle eğitildi. Cümleler hem eğitime
+girdiği için ölçüm çapraz doğrulamayladır (`metrics.json` → `real_evaluation`); `--real` ile `--holdout` birlikte verilmez:
+
+```bash
+uv run python -m training.train_classifier --version 2.0 --out models/classifier/v2 --real data/raw/etiket.csv --publish ../backend/ml_models/classifier/v1
+```
+
+Gizlilik: sentetik veride geçmeyen bir kelime, en az 3 farklı cümlede yoksa eğitimden önce silinir (model dosyası
+açık repodadır).
+
+`metrics.json` içinde `version`, `feedback_samples`, `real_samples` ve ölçüm verisi `synthetic-template-cv+feedback` olarak yazılır.
+Backend şu an `ml_models/classifier/v1` klasörünü yükler (`app/agents/model_store.py` `CLASSIFIER_DIR`); yeni sürüm
+gerçek veride öncekinden iyi çıkarsa o klasöre yayınlanır (klasör adı değişmez, sürümü `metrics.json` yazar).
 
 ## Önemli kurallar
 - **Aynı normalizasyon:** Model metni backend'deki `app.agents.text.normalize()` ile işler

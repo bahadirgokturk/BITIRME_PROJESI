@@ -444,8 +444,11 @@ Tam liste, kategoriler ve birim eşleşmesi: [DEPARTMENTS.md](DEPARTMENTS.md) (�
    `training/evaluate_model.py` ile ölçülür.
 4. **Karşılaştırmalı deney (tez için):** (a) yalnız kural, (b) TF-IDF+LR, (c) embedding+LR →
    accuracy, macro-F1, confusion matrix, gecikme (ms). Sonuçlar `ai/models/.../metrics.json` ve `ml_models`.
-5. **Yeniden eğitim döngüsü:** `decision_feedback` → `scripts/export_feedback.py` → eğitim → yeni versiyon;
-   aktif model `ml_models.is_active` ile seçilir.
+   **Model v2 (yayında):** etiketli 122 gerçek cümle eğitime eklendi. Görmediği gerçek cümlelerde doğruluk
+   %70,5 → **%76,9**, 0,70 eşiğinde kendiliğinden yönlendirilenlerin doğruluğu %81,0 → **%94,1**
+   ([EXPERIMENTS.md](EXPERIMENTS.md) RQ1).
+5. **Yeniden eğitim döngüsü:** `decision_feedback` → `scripts/export_feedback.py` → eğitim → yeni versiyon.
+   Model canlıda kendi kendine değişmez: düzeltmeler birikir, ekip yeniden eğitir, ölçer ve daha iyiyse yayınlar.
 
 ## 7. Kaynak Gereksinimi
 
