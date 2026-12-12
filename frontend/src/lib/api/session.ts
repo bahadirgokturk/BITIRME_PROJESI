@@ -13,6 +13,12 @@ export async function login(email: string, password: string): Promise<void> {
   setAccessToken(token.access_token);
 }
 
+// Afisteki QR: sifresiz, ziyaretciye ozel gecici ogrenci hesabi (docs/API.md "Auth")
+export async function enterDemo(): Promise<void> {
+  const token = await apiPost<TokenRead>("/auth/demo");
+  setAccessToken(token.access_token);
+}
+
 // Kendi parolasini degistirir: diger cihazlar cikar, bu cihaz yeni token alir (docs/API.md "Auth")
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
   const token = await apiPost<TokenRead>("/auth/password", {

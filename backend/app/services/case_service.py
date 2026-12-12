@@ -30,6 +30,7 @@ from app.repositories import (
 from app.repositories.case_repository import CaseFilter, CaseScope
 from app.schemas.case import AgentDecisionRead, CaseCreate, CaseEventRead, CaseRead, CaseSearch
 from app.schemas.common import Page, PageParams
+from app.services import demo_visitor
 from app.services.authorization import ensure_can_view_case, ensure_same_organization
 from app.services.case_view import case_read
 from app.services.decision_labels import AGENT_LABELS, decision_label
@@ -153,6 +154,7 @@ class CaseService:
         return self.get(case.id)
 
     def _open(self, data: CaseCreate, idempotency_key: str | None) -> Case:
+        demo_visitor.ensure_can_report(self._session, self._actor)
         self._ensure_active_location(data.location_id)
         number = case_repository.next_case_number(self._session)
         case = case_repository.add(

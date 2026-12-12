@@ -6,12 +6,12 @@ case_types tablosundan gelir.
 from app.agents.analytics_summary import SummarySource
 from app.agents.duplicate import DuplicateDecision
 from app.agents.evidence_check import EvidenceCheckDecision
+from app.agents.labels import PRIORITY_LABELS
 from app.agents.monitoring import NO_ACTION, MonitoringAction
 from app.agents.photo_check import PhotoCheckDecision
 from app.agents.resolution import ResolutionDecision
 from app.agents.supervisor import SupervisorDecision
 from app.agents.verification import VerificationLevel
-from app.models.enums import Priority
 
 CLASSIFICATION = "classification"
 
@@ -43,12 +43,7 @@ _DECISION_LABELS: dict[str, dict[str, str]] = {
         VerificationLevel.MEDIUM: "Orta güven",
         VerificationLevel.HIGH: "Yüksek güven",
     },
-    "priority": {
-        Priority.LOW: "Düşük",
-        Priority.MEDIUM: "Orta",
-        Priority.HIGH: "Yüksek",
-        Priority.CRITICAL: "Kritik",
-    },
+    "priority": PRIORITY_LABELS,
     "routing": {
         "ASSIGN_STAFF": "Personel seçildi",
         "ROUTE_TO_POOL": "Birim havuzuna",

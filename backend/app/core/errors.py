@@ -4,6 +4,7 @@ from http import HTTPStatus
 from typing import Any, ClassVar
 
 from app.core import messages
+from app.core.constants import DEMO_MAX_CASES_PER_VISITOR
 
 
 class DomainError(Exception):
@@ -197,6 +198,20 @@ class TooManyRequestsError(DomainError):
     @property
     def headers(self) -> dict[str, str]:
         return {"Retry-After": str(self.retry_after_seconds)}
+
+
+class DemoLimitError(DomainError):
+    code = "DEMO_LIMIT"
+    status = HTTPStatus.TOO_MANY_REQUESTS
+    default_message = messages.DEMO_LIMIT
+
+
+class DemoCaseLimitError(DomainError):
+    code = "DEMO_CASE_LIMIT"
+    status = HTTPStatus.TOO_MANY_REQUESTS
+
+    def __init__(self) -> None:
+        super().__init__(messages.DEMO_CASE_LIMIT.format(limit=DEMO_MAX_CASES_PER_VISITOR))
 
 
 class NotImplementedYetError(DomainError):

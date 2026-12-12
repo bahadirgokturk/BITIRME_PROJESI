@@ -98,6 +98,8 @@ def test_title_is_part_of_the_text() -> None:
     )
 
     assert {"yangin", "duman"} <= set(result.output.urgency_hints)
+    # Mudur duzgun Turkce okur; eslesen terim ASCII kalir
+    assert result.reasons[0].message.endswith("yangın, duman")
 
 
 def test_meaningless_text_is_marked() -> None:

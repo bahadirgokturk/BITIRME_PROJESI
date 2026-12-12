@@ -10,6 +10,7 @@ from typing import ClassVar
 from pydantic import BaseModel
 
 from app.agents.base import RULES_MODEL, AgentContext, AgentResult, Reason, timed
+from app.agents.labels import term_label
 from app.agents.text import normalize
 
 # Normalize edilmis (ASCII) bicimde; cok kelimeli ifadeler once aranir
@@ -128,7 +129,7 @@ def _reasons(output: IntakeOutput) -> list[Reason]:
             Reason(
                 code="URGENCY_TERMS",
                 message="Metinde aciliyet bildiren ifadeler var: "
-                + ", ".join(output.urgency_hints),
+                + ", ".join(map(term_label, output.urgency_hints)),
                 evidence={"terms": output.urgency_hints},
             )
         )

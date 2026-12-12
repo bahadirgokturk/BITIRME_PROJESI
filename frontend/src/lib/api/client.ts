@@ -14,7 +14,7 @@ const NO_CONTENT = 204;
 // Oturumu kuran/bitiren uclarin 401'i kesindir: yenileme denenmez (sonsuz dongu olmasin).
 // /auth/me bu listede DEGIL: sayfa yenilenince ilk istek odur ve cerezle kurtarilmalidir.
 // /health herkese aciktir: oturum gerekmez, once yenileme de yapilmaz.
-const NO_REFRESH_PATHS = new Set(["/auth/login", "/auth/refresh", "/auth/logout", "/health"]);
+const NO_REFRESH_PATHS = new Set(["/auth/login", "/auth/demo", "/auth/refresh", "/auth/logout", "/health"]);
 
 export class ApiError extends Error {
   constructor(

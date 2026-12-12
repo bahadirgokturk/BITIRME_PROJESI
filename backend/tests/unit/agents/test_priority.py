@@ -111,7 +111,8 @@ def test_case_type_starting_priority_is_a_floor() -> None:
     result = PriorityAgent().run(elevator, SATURDAY_10_LOCAL)
 
     assert result.output.impact_score == 65
-    assert "BASE_PRIORITY_FLOOR" in {r.code for r in result.reasons}
+    floor = next(r for r in result.reasons if r.code == "BASE_PRIORITY_FLOOR")
+    assert floor.message == "Bu tür en az Yüksek öncelikle başlar."
 
 
 @pytest.mark.parametrize(

@@ -11,7 +11,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header
 
-from app.api.deps import get_app_settings
+from app.api.deps import get_app_settings, get_storage
 from app.core import messages
 from app.core.clock import Clock, get_clock
 from app.core.config import Settings
@@ -19,6 +19,7 @@ from app.core.database import get_engine
 from app.core.errors import NotFoundError, UnauthorizedError
 from app.schemas.internal import MonitoringRunRead
 from app.services.monitoring_service import tick_once, tick_options
+from app.storage import Storage
 
 router = APIRouter(prefix="/internal", tags=["internal"])
 MonitoringRun = Callable[[], bool]
@@ -45,8 +46,10 @@ def _check_token(settings: Settings, given: str | None) -> None:
 def run_monitoring(
     settings: Annotated[Settings, Depends(get_app_settings)],
     run: Annotated[MonitoringRun, Depends(get_monitoring_run)],
+    storage: Annotated[Storage, Depends(get_storage)],
     token: Annotated[str | None, Header(alias="X-Internal-Token")] = None,
 ) -> MonitoringRunRead:
     """Bir izleme turu (SLA uyari/asim, takilan analiz...); `ran` false: tur baska sunucuda."""
     _check_token(settings, token)
+    storage.keep_alive()
     return MonitoringRunRead(ran=run())

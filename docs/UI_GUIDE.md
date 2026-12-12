@@ -320,7 +320,7 @@ rapor tabloları çerçeveli, başlık satırı gri (`StatTable`). Birim kartlar
   kullanılmaz: çubuklar düz HTML/CSS, açılan turuncu ve kapanan turkuaz (renk yolculuğu); durum renkleri grafikte
   kullanılmaz. Sayılar ekran okuyucuya metin olarak da verilir. Telefonda kartlar ikişerli, grafikler alt alta.
   **Gecikme riski kartı** (`DelayRiskCard`, göstergelerin altında; `GET /analytics/delay-risk`, dönemden bağımsız,
-  60 sn'de bir tazelenir): başlık cevabı söyler ("1 bildirim yüksek gecikme riskinde"); süresi zaten geçen varsa kırmızı
+  15 sn'de bir tazelenir): başlık cevabı söyler ("1 bildirim yüksek gecikme riskinde"); süresi zaten geçen varsa kırmızı
   şerit + "Gecikenleri gör" (`?group=late`); satırda bildirim (detaya bağlantı), birim, "Yüksek/Orta/Düşük risk · %78"
   rozeti (%1'in altı "%1'den az", sıfıra yuvarlanmaz), hedef saat, geçen süre çubuğu ("Geçen süre %62", ek yok) ve "Neden: …" (backend'in Türkçe gerekçeleri).
   İlk 5 satır, gerisi "hepsini göster". Altta modelin ölçümü: "AUC 0,85 (iyi)" (≥0,70 iyi, ≥0,60 orta, altı zayıf) ve
@@ -530,7 +530,7 @@ silinmez (gönderilmemiş iş kaybolmasın). Service worker yok: uygulama kapal�
 IndexedDB yoksa sıra kapalıdır, form eskisi gibi hata verir (Figma: `/report - … - çevrimdışı kaydet`,
 `/report - mobil - sıraya alındı`, `/my-cases - … - gönderilmeyi bekleyen`, `/my-cases - mobil - bekleyen gönderildi`).
 
-**Kendini yenileme:** İş listeleri ve detaylar dakikada bir yeniden okunur; böylece başkasının yaptığı değişiklik sayfa
+**Kendini yenileme:** İş listeleri ve detaylar 15 saniyede bir yeniden okunur; böylece başkasının yaptığı değişiklik sayfa
 yenilenmeden görünür: Görevlerim ve görev detayı, İnceleme Kuyruğu, Bildirimlerim, Tüm/Birim Bildirimleri, bildirim
 detayı, zaman çizelgesi, yorumlar ve Pano KPI'ları. Sekme arka plandayken ya da bağlantı yokken sayaç durur; sekmeye
 dönünce sorgular yine yenilenir. Raporlar ekranı elle bakıldığı için yenilenmez (`LIVE_REFRESH_MS`, `lib/queryClient.ts`).

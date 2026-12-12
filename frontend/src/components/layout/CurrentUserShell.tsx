@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { FirstPasswordScreen } from "@/components/auth/FirstPasswordScreen";
 import { PendingSync } from "@/components/report/PendingReports";
+import { WakingNotice } from "@/components/states/WakingNotice";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { ApiError } from "@/lib/api/client";
 import { loginHref } from "@/lib/loginReturn";
@@ -29,7 +30,9 @@ export function CurrentUserShell({ children }: { children: ReactNode }) {
   if (isPending || signedOut) {
     return (
       <>
-        <p className="p-6 text-sm text-muted-foreground">Yükleniyor…</p>
+        <div className="p-6">
+          <WakingNotice />
+        </div>
         {/* Sayfa gizli cizilir: veri istekleri kullanici bilgisini beklemeden yola cikar (ilk acilis zinciri
             kisalir). Rol bilinince sayfa kabugun icinde yeniden kurulur ve onbellekteki veriyi kullanir. */}
         {isPending ? <div hidden>{children}</div> : null}

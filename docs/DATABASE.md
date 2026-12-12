@@ -196,6 +196,15 @@ revoked_at NULL, replaced_by_id FK refresh_tokens NULL (rotasyonla iptal edildiy
 kullanılırsa o oturumun (`family_id`) açık kayıtları iptal edilir, diğer cihazlar etkilenmez (bkz. API.md "Auth"). Süresi dolan kayıtların
 temizliği Monitoring turunda yapılır: süresi dolduktan 7 gün sonra silinir (docs/DEPLOYMENT.md "Veri saklama").
 
+### stored_files
+Dosya deposuna (bucket) ulaşılamadığı anda yüklenen dosyanın yedeği; depo çalışırken boş kalır.
+
+| Alan | Tip | Not |
+|---|---|---|
+| key | varchar(255) PK | `attachments.storage_key` ile aynı anahtar |
+| data | bytea | en fazla 10 MB |
+| created_at | timestamptz | |
+
 ### notifications
 id, user_id FK users, case_id FK cases (indeksli), event_type varchar(50), case_title varchar(200) (üretim anındaki
 başlık), message varchar(300), read_at NULL, emailed_at NULL (bildirim e-postası gönderildi; DEPLOYMENT.md

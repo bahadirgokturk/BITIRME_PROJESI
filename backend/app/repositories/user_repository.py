@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime
 
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
@@ -17,6 +18,14 @@ def get_by_email(session: Session, email: str) -> User | None:
 
 def get_by_id(session: Session, user_id: int) -> User | None:
     return session.get(User, user_id)
+
+
+def count_by_domain(session: Session, domain: str, since: datetime | None = None) -> int:
+    """E-postasi bu alan adinda olan kullanicilar; `since` verilirse ondan sonra acilanlar."""
+    statement = select(func.count()).where(User.email.endswith(f"@{domain}", autoescape=True))
+    if since is not None:
+        statement = statement.where(User.created_at > since)
+    return session.scalar(statement) or 0
 
 
 def list_page(
