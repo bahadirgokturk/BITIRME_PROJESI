@@ -43,7 +43,8 @@ function DeltaBadge({ card }: { card: KpiCardView }) {
 function KpiCardBody({ card, days }: { card: KpiCardView; days: number }) {
   return (
     <>
-      <p className="flex items-start justify-between gap-2 text-sm text-muted-foreground">
+      {/* Telefonda rozet etiketin altinda: yan yana "13 puan" kartin disina tasiyordu */}
+      <p className="flex flex-col items-start gap-2 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <span className="flex items-center gap-1">
           {card.label}
           {card.href ? <ChevronRightIcon aria-hidden className="size-4 shrink-0" /> : null}
