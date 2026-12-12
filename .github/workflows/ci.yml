@@ -143,6 +143,8 @@ jobs:
       STORAGE_LOCAL_PATH: /tmp/campusflow-storage
       # Periyodik izleme senaryonun ortasinda bildirimlere dokunmasin
       MONITORING_ENABLED: "false"
+      # Afisteki QR senaryosu (e2e-real/demo-login.spec.ts)
+      DEMO_LOGIN_ENABLED: "true"
     steps:
       - uses: actions/checkout@v5
       # services: yerine: imaj indirme hatasinda yeniden dener (.github/actions/postgres)

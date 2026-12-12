@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     # Ucretsiz sunucu uyurken dongu durur; GitHub Actions bu anahtarla turu disaridan tetikler.
     # Bossa uc gorunmez (404)
     internal_token: SecretStr | None = Field(default=None, min_length=INTERNAL_TOKEN_MIN_LENGTH)
+    # Afisteki QR ile sifresiz ogrenci girisi (docs/DEMO.md); yalniz sergi suresince acilir,
+    # kapaliyken uc gorunmez (404)
+    demo_login_enabled: bool = False
     # Bildirim e-postalari (izleme turunda gonderilir); varsayilan kapali
     email_provider: EmailProvider = EmailProvider.NONE
     brevo_api_key: SecretStr | None = None

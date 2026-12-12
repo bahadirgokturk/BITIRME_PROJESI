@@ -121,6 +121,18 @@ Aynı adımlar otomatik testlerde de var (`frontend/e2e-real/`, [TESTING.md](TES
   kez yola çıkmıyor; aynı sorunu kaç kişinin yaşadığı önceliği de yükseltiyor."
 - Gönder'e basılırsa da kaçmaz: agent hattı aynı kuralla bildirimi mevcut kayda bağlar.
 
+## QR ile demo (afiş, sergi)
+
+Afişteki QR `https://bitirme-projesi-lilac.vercel.app/demo` adresini açar. Ziyaretçi **Demo öğrenci olarak başla**'ya
+dokunur; şifre yoktur. Her ziyaretçiye ayrı bir "Demo Ziyaretçi N" hesabı açılır: kimse başkasının bildirimini ya da
+fotoğrafını görmez, stand ekranında kimin gönderdiği numarayla ayırt edilir.
+
+1. **Aç:** Render → campusflow-api → Environment → `DEMO_LOGIN_ENABLED=true` → Save. **Sergi bitince `false` yap.**
+2. **Stand ekranı:** müdür hesabıyla **Tüm Bildirimler** açık kalsın; liste 15 saniyede bir kendini yeniler (sekme görünür olmalı). Açık ekran düzenli istek
+   attığı için ücretsiz sunucu da uyumaz. Bilgisayarın uyku modunu kapat.
+3. **Gösterim:** ziyaretçi gönderir → listede görünür → bildirimi aç → "Yapay zekâ kararları"nı göster.
+4. **Sınırlar:** günde 300 hesap, hesap başına 10 bildirim. Demo adreslerine e-posta gönderilmez.
+
 ## Sunumda gösterilecek ölçümler
 
 | Ne | Sonuç | Nasıl ölçüldü |

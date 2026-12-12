@@ -58,6 +58,7 @@ export const handlers = [
       return HttpResponse.json(token);
     },
   ),
+  http.post(apiUrl("/auth/demo"), () => HttpResponse.json(token)),
   http.post(apiUrl("/auth/refresh"), () => HttpResponse.json(token)),
   http.post(apiUrl("/auth/logout"), () => {
     signInAs(null);

@@ -30,6 +30,13 @@ LOGIN_FAILURE_WINDOW_MINUTES = 15
 # Bellek korumasi: bu kadar anahtar birikince suresi dolanlar temizlenir
 LOGIN_LIMITER_PRUNE_THRESHOLD = 10_000
 
+# Sifresiz demo girisi (afisteki QR): example.com ayrilmis alan adidir, e-posta kimseye gitmez
+DEMO_EMAIL_DOMAIN = "demo.example.com"
+# Tek gunluk sergi icin bol (bir bolumun ogrencisi); betikle hesap yigilmasini durdurur
+DEMO_MAX_VISITORS_PER_DAY = 300
+# Ziyaretci birkac bildirim dener; fazlasi mudur kuyrugunu ve dosya deposunu doldurur
+DEMO_MAX_CASES_PER_VISITOR = 10
+
 # Bildirim aciklamasi: 10 karakter "sabun yok" gibi en kisa anlamli cumleyi gecer, bos/tek kelime
 # bildirimleri eler; 2000 karakter uzun bir anlatima yeter, siniflandiriciya asiri metin gitmez
 CASE_DESCRIPTION_MIN_LENGTH = 10

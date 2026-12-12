@@ -158,6 +158,7 @@ S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=            # secret; loglara ve ayar ciktisina yazilmaz
 MAX_UPLOAD_MB=10                 # fotograf (telefon fotografi 4-8 MB)
 MAX_VIDEO_MB=50                  # 30 sn video
+DEMO_LOGIN_ENABLED=false         # true: afisteki QR (/demo) sifresiz ogrenci hesabi acar; sergi bitince kapat
 AGENTS_ENABLED=true              # false: agent hatti kapali, bildirim manager'i bekler (acil durum anahtari)
 MONITORING_ENABLED=true          # Monitoring Agent: uygulama icinde periyodik tur (SLA, takilan bildirimler)
 MONITORING_INTERVAL_SECONDS=300  # tur araligi; birden fazla sunucuda turu advisory lock alan tek sunucu yapar
