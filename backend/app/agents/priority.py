@@ -12,6 +12,7 @@ from typing import ClassVar
 from pydantic import BaseModel, Field
 
 from app.agents.base import RULES_MODEL, AgentContext, AgentResult, Reason, timed
+from app.agents.labels import PRIORITY_LABELS, term_label
 from app.models.enums import Priority
 
 # Sinyal ust sinirlari (docs/AGENTS.md 4.5 tablo). 0-100 olcekli girdiler bu araliga oranlanir
@@ -121,7 +122,7 @@ def _contributions(inp: PriorityInput, ctx: AgentContext) -> list[Contribution]:
             "URGENCY",
             min(len(inp.urgency_hints) * POINTS_PER_URGENCY_HINT, URGENCY_MAX),
             URGENCY_MAX,
-            "Aciliyet ifadeleri: " + ", ".join(inp.urgency_hints),
+            "Aciliyet ifadeleri: " + ", ".join(map(term_label, inp.urgency_hints)),
         ),
     ]
     return [
@@ -139,7 +140,7 @@ def _apply_floors(score: int, inp: PriorityInput) -> tuple[int, list[Reason]]:
         reasons.append(
             Reason(
                 code="BASE_PRIORITY_FLOOR",
-                message=f"Bu tür en az {inp.base_priority.value} öncelikle başlar.",
+                message=f"Bu tür en az {PRIORITY_LABELS[inp.base_priority]} öncelikle başlar.",
             )
         )
     critical = BAND_FLOORS[Priority.CRITICAL]
@@ -148,7 +149,7 @@ def _apply_floors(score: int, inp: PriorityInput) -> tuple[int, list[Reason]]:
         reasons.append(
             Reason(
                 code="SAFETY_FLOOR",
-                message="Metinde güvenlik açısından kritik ifade var; öncelik en az CRITICAL.",
+                message="Metinde güvenlik açısından kritik ifade var; öncelik en yüksek.",
             )
         )
     return score, reasons
