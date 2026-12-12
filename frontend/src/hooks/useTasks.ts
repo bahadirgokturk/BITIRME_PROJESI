@@ -1,13 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 
-import { apiGet, apiPost, apiRequest } from "@/lib/api/client";
+import { apiGet, apiPost } from "@/lib/api/client";
 import type { components } from "@/lib/api/types";
 import { listParams, type ListTools } from "@/lib/listTools";
 import { LIVE_QUERY } from "@/lib/queryClient";
 import type { TaskRead } from "@/lib/tasks";
 
-import { caseAttachmentsKey } from "./useAttachments";
+import { caseAttachmentsKey, uploadCaseFile } from "./useAttachments";
 
 type Schemas = components["schemas"];
 type TaskPage = Schemas["Page_TaskRead_"];
@@ -66,27 +66,6 @@ export interface TaskNoteInput {
   photos: File[];
 }
 
-// Personelin bildirime yukledigi dosyayi backend kanit (EVIDENCE) olarak kaydeder
-function uploadEvidence(caseId: number, photo: File) {
-  const form = new FormData();
-  form.append("file", photo);
-  return apiRequest<Schemas["AttachmentRead"]>(`/cases/${caseId}/attachments`, { method: "POST", body: form });
-}
-
-// Is surerken "Is sonrasi fotograf ekle": fotograflar tamamlamayi beklemeden bildirime kanit olarak eklenir
-export function useAddWorkPhotos(caseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (photos: File[]) => {
-      for (const photo of photos) {
-        await uploadEvidence(caseId, photo);
-      }
-      return photos.length;
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: caseAttachmentsKey(caseId) }),
-  });
-}
-
 // Once kanit fotograflari sirayla yuklenir; biri basarisizsa gorev tamamlanmaz (kanitsiz kapanmasin).
 // Yuklenenler hatirlanir: kullanici yeniden denediginde ayni fotograf ikinci kez yuklenmez.
 export function useCompleteTask(task: Pick<TaskRead, "id" | "case_id">) {
@@ -94,7 +73,7 @@ export function useCompleteTask(task: Pick<TaskRead, "id" | "case_id">) {
   const uploaded = useRef(new Set<File>());
   return useTaskMutation<TaskNoteInput>(task.id, async ({ note, photos }) => {
     for (const photo of photos.filter((item) => !uploaded.current.has(item))) {
-      await uploadEvidence(task.case_id, photo);
+      await uploadCaseFile(task.case_id, photo);
       uploaded.current.add(photo);
     }
     await queryClient.invalidateQueries({ queryKey: caseAttachmentsKey(task.case_id) });

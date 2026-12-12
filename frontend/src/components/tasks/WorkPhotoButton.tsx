@@ -4,7 +4,7 @@ import { CameraIcon } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 
 import { FormAlert } from "@/components/states/FormAlert";
-import { useAddWorkPhotos } from "@/hooks/useTasks";
+import { useAddCaseFiles } from "@/hooks/useAttachments";
 import { addEvidence, EVIDENCE_TYPES } from "@/lib/tasks";
 
 const FIELD_ID = "task-work-photo";
@@ -15,7 +15,7 @@ const BOX_CLASS =
 // Is surerken cekilen fotograf hemen bildirime kanit olarak eklenir (Figma: 08 Yeni Stil (A) > gorev detayi).
 // Telefonda dosya secici kamerayi ya da galeriyi sunar; kurallar tamamlama panelindekiyle ayni (lib/tasks.ts)
 export function WorkPhotoButton({ caseId }: { caseId: number }) {
-  const add = useAddWorkPhotos(caseId);
+  const add = useAddCaseFiles(caseId);
   const [problem, setProblem] = useState<string | null>(null);
 
   function pick(event: ChangeEvent<HTMLInputElement>) {
