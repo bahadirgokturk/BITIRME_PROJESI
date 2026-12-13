@@ -11,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCase, type CaseRead } from "@/hooks/useCases";
 import { ApiError } from "@/lib/api/client";
-import { reportedByText } from "@/lib/caseActions";
+import { canAddReportFiles, reportedByText } from "@/lib/caseActions";
 import { formatDateTime } from "@/lib/dates";
 import { reporterView } from "@/lib/status";
 
@@ -20,6 +20,7 @@ import { CaseFeedback } from "./CaseFeedback";
 import { CaseStatusView } from "./CaseStatusView";
 import { CaseTimeline } from "./CaseTimeline";
 import { InfoReplyForm } from "./InfoReplyForm";
+import { ReporterPhotos } from "./ReporterPhotos";
 
 const NOT_FOUND = 404;
 const INFO_TITLE_ID = "reporter-case-info-title";
@@ -85,6 +86,7 @@ function CaseDetailView({ item }: { item: CaseRead }) {
       <ReportedBy count={item.duplicate_count} />
       <CaseFeedback item={item} />
       <CaseInfo item={item} />
+      <ReporterPhotos caseId={item.id} canAdd={canAddReportFiles(item.status)} />
       <CaseTimeline caseId={String(item.id)} />
       <CaseComments caseId={item.id} />
     </>

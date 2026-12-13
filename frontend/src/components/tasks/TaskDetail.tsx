@@ -18,6 +18,7 @@ import { canAddWorkPhoto, isOverdue, showsTaskTitle, slaView, type TaskRead } fr
 
 import { EvidencePhotos } from "./EvidencePhotos";
 import { EvidenceRequestNote } from "./EvidenceRequestNote";
+import { ReportPhotos } from "./ReportPhotos";
 import { TaskActionBar } from "./TaskActionBar";
 import { PriorityBadge, SlaBadge, TaskStatusBadge } from "./TaskBadges";
 import { WorkPhotoButton } from "./WorkPhotoButton";
@@ -64,6 +65,7 @@ function JobCard({ task }: { task: TaskRead }) {
         ) : null}
         <Field label="Atanma">{formatDateTime(task.created_at)}</Field>
       </dl>
+      <ReportPhotos caseId={task.case_id} />
       {canAddWorkPhoto(task.status) ? (
         <>
           <EvidencePhotos caseId={task.case_id} />
