@@ -279,7 +279,8 @@ Kural 4 spec'e eklendi (kapsam dışı taleplerin gidecek birimi yok). `safety_t
 gelir: model zaten güvenlik türü seçtiyse karar değişmez ama ifade yine raporlanır.
 Politika: `agent_policies` (tür başına bir satır, seed'den; `min_confidence_auto` varsayılanı 0.70).
 
-Çıktı gerekçesi, tetiklenen kuralı ve diğer agent'ların hangi değerlerinin kullanıldığını içerir.
+Çıktı gerekçesi, tetiklenen kuralı ve diğer agent'ların hangi değerlerinin kullanıldığını içerir. Kural 5'in metni
+asıl nedeni söyler (tür belirsiz → olası tekrar → birim yok; ilk eşleşen): müdür kuyrukta bunu "Neden burada?" diye görür.
 
 > `ESCALATE` de bir agent kararıdır; `agent_decisions`'a yazılır ve Automation Rate hesabında
 > "doğru şekilde insana devredildi" olarak ayrıca raporlanır.
