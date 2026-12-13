@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { apiUrl } from "@/lib/api/client";
@@ -101,6 +101,21 @@ describe("LoginForm", () => {
     );
     expect(replace).not.toHaveBeenCalled();
     expect(getAccessToken()).toBeNull();
+  });
+
+  it("shows the waiting notice while the sleeping server wakes up", async () => {
+    server.use(
+      http.post(apiUrl("/auth/login"), async () => {
+        await delay("infinite");
+        return HttpResponse.json({});
+      }),
+    );
+    renderForm();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await submit("ogrenci@kampus.example.com", "dogru-parola");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Yükleniyor…");
   });
 
   it("tells the user when the server cannot be reached", async () => {

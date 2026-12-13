@@ -5,6 +5,7 @@ import { CircleAlertIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { WakingNotice } from "@/components/states/WakingNotice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -83,6 +84,7 @@ export function LoginForm({ next }: { next?: string }) {
       <Button type="submit" className="h-11 w-full text-base" disabled={pending}>
         {pending ? "Giriş yapılıyor…" : "Giriş yap"}
       </Button>
+      {pending && <WakingNotice />}
     </form>
   );
 }
