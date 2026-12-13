@@ -112,6 +112,21 @@ bire iner; karşılığında müdüre daha çok bildirim (%22 → %33) düşer. 
 **Gizlilik:** model dosyası açık repodadır ve kelime listesi içerir. Sentetik veride olmayan bir kelime ancak en az
 3 farklı cümlede geçiyorsa eğitime girer (`ai/training/real_training.py`).
 
+### Yerel dil modeliyle karşılaştırma (Ollama, 13.12.2026)
+
+Aynı 122 cümle, dizüstü bilgisayarda (6 GB ekran kartı) çalışan iki açık dil modeliyle de sınıflandırıldı. İstemde 19 tür
+ve tanımları vardı, örnek cümle yoktu; veri bilgisayardan çıkmadı.
+
+| Yöntem | Doğruluk | Macro-F1 | Tesis sorunları (n = 98) | Bildirim başına süre |
+|---|---|---|---|---|
+| **Kendi modelimiz v2** | **%76,9** | %51,2 | %88,0 | **~15 ms, yalnız CPU** (v1'de ölçüldü, yöntem aynı) |
+| qwen3:4b-instruct | %76,2 | %58,9 | **%92,9** | 2,7 sn, ekran kartıyla |
+| qwen3:8b | %71,3 | **%66,9** | %84,7 | 3,3 sn, ekran kartıyla |
+
+**Yorum:** genel doğruluk aynı; dil modeli az örnekli türlerde daha iyi. İkisi de asansör *kuralı* şikâyetlerinin
+10'unu asansör *arızası* sandı. Kendi modelimizde kalındı: ücretsiz sunucuda çalışır, yüz kattan hızlıdır ve müdüre
+neyin gideceğini belirleyen ayarlanmış güven puanını verir. **Sınır:** tek istem denendi; etiketlemede yapay zekâ da yer aldı.
+
 ## RQ2 — Yönlendirme doğruluğu
 
 Yönlendirme kurala dayalıdır: tür → birincil birim ([DEPARTMENTS.md](DEPARTMENTS.md) matrisi). Bu yüzden
@@ -133,6 +148,19 @@ yönlendirme hatası yalnız tür hatasından doğar; tür yanlış ama birim do
 "Gereksiz birime giden" kapsam dışı cümlenin bir birime gitmesidir (başta asansör politikası → Bakım Onarım).
 Model hiçbir bildirimi birimsiz bırakmaz. Sistemde düşük güvenli olanlar zaten müdür incelemesine düşer
 (eşik tablosu, RQ1). Asıl yönlendirme hatası, yani başka birime giden, 122'de 10'dur (%8,2).
+
+### Mükerrer tespiti (13.12.2026)
+
+Formda konum ve zaman olmadığı için 84 çift, gerçek cümlelerden sabit tohumla kuruldu: aynı tür + aynı yer (28, aynı
+sorun), aynı tür + başka yer (28) ve başka tür + aynı yer (28). Her çift gerçek Duplicate Agent'tan geçti
+(`backend/scripts/eval_duplicates.py`).
+
+| Kural | Kesinlik | Duyarlılık | F1 | TP | FP | FN | TN |
+|---|---|---|---|---|---|---|---|
+| Otomatik birleştirme (≥ 0,80) | **%100** | %67,9 | %80,9 | 19 | 0 | 9 | 56 |
+| Müdüre soran dahil (≥ 0,60) | %89,3 | %89,3 | %89,3 | 25 | 3 | 3 | 53 |
+
+**Yorum:** hiçbir ilgisiz çift kendiliğinden birleşmedi. **Sınır:** çiftler kurgudur ve doğru tür ajana hazır verildi; üst sınırdır.
 
 ## RQ3 — İnsan müdahalesinin azalması
 
