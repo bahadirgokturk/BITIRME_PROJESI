@@ -94,6 +94,27 @@ def test_l2_types_are_handled_automatically_but_the_manager_is_told(routing: str
     assert result.output.needs_human_review is False
 
 
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"classification_confidence": 0.5}, "Sorunun türü yeterince kesin değil; müdür inceler."),
+        ({"classification_confidence": None}, "Sorunun türü yeterince kesin değil; müdür inceler."),
+        (
+            {"duplicate_probability": 0.7},
+            "Benzer bir açık bildirim var, aynı sorun olabilir; müdür inceler.",
+        ),
+        ({"routing_decision": "NO_DEPARTMENT"}, "Sorumlu birim bulunamadı; müdür inceler."),
+        # Birden cok neden varsa ilk eslesen yazilir: tur belirsizken benzerlik de guvenilmez
+        (
+            {"classification_confidence": 0.5, "duplicate_probability": 0.7},
+            "Sorunun türü yeterince kesin değil; müdür inceler.",
+        ),
+    ],
+)
+def test_review_reason_names_the_actual_cause(changes: dict[str, object], message: str) -> None:
+    assert _decide(**changes).reasons[0].message == message
+
+
 def test_reason_names_the_rule_and_the_values_used() -> None:
     result = _decide(priority=Priority.CRITICAL)
 

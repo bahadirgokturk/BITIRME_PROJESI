@@ -82,7 +82,7 @@ export const REVIEW_ITEMS: Schemas["ReviewItemRead"][] = [
   {
     case: UNSURE_CASE,
     reason_code: "RULE_5_SEND_TO_HUMAN_REVIEW",
-    reason: "Sınıflandırma ya da yönlendirme yeterince kesin değil; müdür inceler.",
+    reason: "Sorunun türü yeterince kesin değil; müdür inceler.",
     confidence: 0.41,
     possible_duplicate_of: null,
   },
