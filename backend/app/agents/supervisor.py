@@ -68,14 +68,35 @@ class _Rule:
     number: int
     decision: SupervisorDecision
     applies: Callable[[SupervisorInput], bool]
-    message: str
+    message: Callable[[SupervisorInput], str]
+
+
+def _low_confidence(inp: SupervisorInput) -> bool:
+    confidence = inp.classification_confidence
+    return confidence is None or confidence < inp.min_confidence_auto
+
+
+def _possible_duplicate(inp: SupervisorInput) -> bool:
+    return DUPLICATE_REVIEW_FROM <= inp.duplicate_probability < DUPLICATE_MERGE_FROM
+
+
+# Kural 5'in nedenleri, sirayla: mudur kuyrukta ilk eslesenin metnini gorur ("Neden burada?")
+_REVIEW_CAUSES: tuple[tuple[Callable[[SupervisorInput], bool], str], ...] = (
+    (_low_confidence, "Sorunun türü yeterince kesin değil; müdür inceler."),
+    (_possible_duplicate, "Benzer bir açık bildirim var, aynı sorun olabilir; müdür inceler."),
+    (
+        lambda i: i.routing_decision == "NO_DEPARTMENT",
+        "Sorumlu birim bulunamadı; müdür inceler.",
+    ),
+)
 
 
 def _unsure(inp: SupervisorInput) -> bool:
-    confidence = inp.classification_confidence
-    low_confidence = confidence is None or confidence < inp.min_confidence_auto
-    possible_duplicate = DUPLICATE_REVIEW_FROM <= inp.duplicate_probability < DUPLICATE_MERGE_FROM
-    return low_confidence or possible_duplicate or inp.routing_decision == "NO_DEPARTMENT"
+    return any(applies(inp) for applies, _ in _REVIEW_CAUSES)
+
+
+def _review_message(inp: SupervisorInput) -> str:
+    return next(message for applies, message in _REVIEW_CAUSES if applies(inp))
 
 
 RULES: tuple[_Rule, ...] = (
@@ -83,13 +104,15 @@ RULES: tuple[_Rule, ...] = (
         1,
         SupervisorDecision.REQUEST_MORE_INFO,
         lambda i: not i.is_meaningful or i.verification_score < VERIFICATION_MIN,
-        "Bildirim anlaşılır değil ya da doğrulanamıyor; bildirim yapandan ek bilgi istenir.",
+        lambda _: (
+            "Bildirim anlaşılır değil ya da doğrulanamıyor; bildirim yapandan ek bilgi istenir."
+        ),
     ),
     _Rule(
         2,
         SupervisorDecision.MERGE_WITH_EXISTING_CASE,
         lambda i: i.duplicate_probability >= DUPLICATE_MERGE_FROM,
-        "Aynı sorun zaten bildirilmiş; mevcut bildirimle birleştirilir.",
+        lambda _: "Aynı sorun zaten bildirilmiş; mevcut bildirimle birleştirilir.",
     ),
     _Rule(
         3,
@@ -99,31 +122,31 @@ RULES: tuple[_Rule, ...] = (
             or i.priority is Priority.CRITICAL
             or i.safety_term is not None
         ),
-        "Güvenlik açısından kritik ya da insan kararı gerektiren tür; müdüre iletilir.",
+        lambda _: "Güvenlik açısından kritik ya da insan kararı gerektiren tür; müdüre iletilir.",
     ),
     _Rule(
         4,
         SupervisorDecision.REJECT_OUT_OF_SCOPE,
         lambda i: i.case_type_code == OUT_OF_SCOPE_CODE,
-        "Talep kampüs tesis hizmetleri kapsamında değil; ilgili birime yönlendirilir.",
+        lambda _: "Talep kampüs tesis hizmetleri kapsamında değil; ilgili birime yönlendirilir.",
     ),
     _Rule(
         5,
         SupervisorDecision.SEND_TO_HUMAN_REVIEW,
         _unsure,
-        "Sınıflandırma ya da yönlendirme yeterince kesin değil; müdür inceler.",
+        _review_message,
     ),
     _Rule(
         6,
         SupervisorDecision.AUTO_ASSIGN,
         lambda i: i.routing_decision == "ASSIGN_STAFF",
-        "Uygun personele otomatik atanır.",
+        lambda _: "Uygun personele otomatik atanır.",
     ),
     _Rule(
         7,
         SupervisorDecision.CREATE_TASK,
         lambda i: True,
-        "Uygun personel yok; görev birimin havuzuna düşer.",
+        lambda _: "Uygun personel yok; görev birimin havuzuna düşer.",
     ),
 )
 
@@ -138,7 +161,7 @@ def _decide(inp: SupervisorInput) -> tuple[SupervisorOutput, Reason]:
     )
     reason = Reason(
         code=f"RULE_{rule.number}_{rule.decision.value}",
-        message=rule.message,
+        message=rule.message(inp),
         evidence=inp.model_dump(mode="json"),
     )
     return output, reason

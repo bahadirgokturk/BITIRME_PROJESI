@@ -31,7 +31,7 @@ function item(overrides: Partial<Parameters<typeof reviewBadge>[0]> = {}) {
   return {
     case: { ...base, status: "CLASSIFIED" as const },
     reason_code: "RULE_5_SEND_TO_HUMAN_REVIEW",
-    reason: "Sınıflandırma ya da yönlendirme yeterince kesin değil; müdür inceler.",
+    reason: "Sorunun türü yeterince kesin değil; müdür inceler.",
     confidence: 0.41,
     possible_duplicate_of: null,
     ...overrides,

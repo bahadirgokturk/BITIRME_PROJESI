@@ -506,7 +506,7 @@ Her ekran ve liste için Figma'da ve kodda şu durumlar çizilir/uygulanır:
 
 | Durum | Ne gösterilir |
 |---|---|
-| Yükleniyor | İskelet (skeleton) — içerik şeklinde gri bloklar; spinner yalnız butonlarda |
+| Yükleniyor | İskelet (skeleton) — içerik şeklinde gri bloklar; spinner yalnız butonlarda. Adresinde `[id]` olan her sayfanın `loading.tsx` dosyası olur: yavaş ağda tıklama hemen karşılık bulur |
 | Boş | Açıklama + bir sonraki adım ("Henüz bildiriminiz yok. **Bildirim yap**") |
 | Hata | Anlaşılır mesaj + "Tekrar dene"; **asla sessiz boş liste** (KOD_KURALLARI kural 1) |
 | Başarı | Kısa toast ("Görev tamamlandı") veya onay ekranı |
