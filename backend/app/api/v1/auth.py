@@ -78,7 +78,7 @@ def login(
 
 @router.post("/demo", responses={HTTPStatus.NOT_FOUND: {"model": ErrorRead}})
 def enter_demo(response: Response, service: Auth, settings: AppSettings) -> TokenRead:
-    """Afisteki QR: sifresiz, gecici ogrenci hesabi. DEMO_LOGIN_ENABLED kapaliyken 404."""
+    """Afisteki QR: sifresiz, gecici ziyaretci hesabi. DEMO_LOGIN_ENABLED kapaliyken 404."""
     return _token_response(response, service.enter_demo(), settings)
 
 

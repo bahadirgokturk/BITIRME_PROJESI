@@ -123,7 +123,7 @@ Aynı adımlar otomatik testlerde de var (`frontend/e2e-real/`, [TESTING.md](TES
 
 ## QR ile demo (afiş, sergi)
 
-Afişteki QR `https://bitirme-projesi-lilac.vercel.app/demo` adresini açar. Ziyaretçi **Demo öğrenci olarak başla**'ya
+Afişteki QR `https://bitirme-projesi-lilac.vercel.app/demo` adresini açar. Ziyaretçi **Demo hesabıyla başla**'ya
 dokunur; şifre yoktur. Her ziyaretçiye ayrı bir "Demo Ziyaretçi N" hesabı açılır: kimse başkasının bildirimini ya da
 fotoğrafını görmez, stand ekranında kimin gönderdiği numarayla ayırt edilir.
 

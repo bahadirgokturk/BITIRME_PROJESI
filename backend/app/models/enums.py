@@ -14,6 +14,8 @@ class ReporterKind(StrEnum):
     STUDENT = "STUDENT"
     ACADEMIC = "ACADEMIC"
     PERSONNEL = "PERSONNEL"
+    # Afisteki QR ile giren genel ziyaretci (ogrenci, personel ya da misafir olabilir)
+    VISITOR = "VISITOR"
 
 
 class LocationKind(StrEnum):

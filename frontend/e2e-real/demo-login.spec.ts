@@ -9,7 +9,7 @@ const DESCRIPTION = "Kadınlar tuvaletinde tuvalet kağıdı bitmiş";
 test("a visitor enters from the poster without a password and the manager sees the report", async ({ page, request }) => {
   const location = await createTestLocation(request, "WC");
   await page.goto("/demo");
-  await page.getByRole("button", { name: "Demo öğrenci olarak başla" }).click();
+  await page.getByRole("button", { name: "Demo hesabıyla başla" }).click();
 
   const reported = await reportProblem(page, DESCRIPTION, location.name);
   await waitForTimeline(page, "İlgili birime yönlendirildi");

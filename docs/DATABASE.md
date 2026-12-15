@@ -40,7 +40,7 @@ erDiagram
 | Enum | Değerler |
 |---|---|
 | `user_role` | REPORTER, STAFF, MANAGER, ADMIN |
-| `reporter_kind` | STUDENT, ACADEMIC, PERSONNEL |
+| `reporter_kind` | STUDENT, ACADEMIC, PERSONNEL, VISITOR (afişteki QR ile giren genel ziyaretçi) |
 | `location_kind` | CAMPUS, BUILDING, FLOOR, ROOM, WC, CORRIDOR, OUTDOOR, OTHER |
 | `case_category` | CLEANING, CONSUMABLE, TECHNICAL, IT, INFRASTRUCTURE, SECURITY, FOOD_SERVICE, OTHER |
 | `priority` | LOW, MEDIUM, HIGH, CRITICAL |

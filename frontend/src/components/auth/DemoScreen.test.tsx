@@ -14,7 +14,7 @@ import { DemoScreen } from "./DemoScreen";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
-const START = { name: "Demo öğrenci olarak başla" };
+const START = { name: "Demo hesabıyla başla" };
 
 function signedOut() {
   const unauthorized = () =>
@@ -38,6 +38,8 @@ describe("DemoScreen", () => {
     renderScreen();
 
     expect(screen.queryByLabelText("Parola")).not.toBeInTheDocument();
+    // Hoca geri bildirimi: QR herkese acik; ekran yalniz ogrenciye hitap etmez
+    expect(screen.queryByText(/öğrenci/i)).not.toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", START));
 
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
