@@ -29,6 +29,7 @@ export const REPORTER_KIND_LABELS: Record<ReporterKind, string> = {
   STUDENT: "Öğrenci",
   ACADEMIC: "Akademik personel",
   PERSONNEL: "İdari personel",
+  VISITOR: "Ziyaretçi",
 };
 
 export const ROLE_LABELS: Record<Role, string> = {

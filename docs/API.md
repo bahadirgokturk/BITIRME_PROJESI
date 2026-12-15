@@ -31,7 +31,7 @@ Yanıt: `TokenRead {access_token, token_type: "bearer", expires_in}` (access tok
 | Method | Path | Rol | Açıklama |
 |---|---|---|---|
 | POST | `/auth/login` | public | email+parola → access token + refresh cookie |
-| POST | `/auth/demo` | public | Afişteki QR: şifresiz, ziyaretçiye özel geçici öğrenci hesabı → access token + refresh cookie. `DEMO_LOGIN_ENABLED` kapalıyken `404`; günde 300 hesap (`429 DEMO_LIMIT`), hesap başına 10 bildirim (`429 DEMO_CASE_LIMIT`) |
+| POST | `/auth/demo` | public | Afişteki QR: şifresiz, ziyaretçiye özel geçici genel hesap (`reporter_kind=VISITOR`) → access token + refresh cookie. `DEMO_LOGIN_ENABLED` kapalıyken `404`; günde 300 hesap (`429 DEMO_LIMIT`), hesap başına 10 bildirim (`429 DEMO_CASE_LIMIT`) |
 | POST | `/auth/refresh` | cookie | yeni access token |
 | POST | `/auth/logout` | auth | |
 | GET | `/auth/me` | auth | profil + rol; `must_change_password: true` ise istemci önce yeni parola ister |

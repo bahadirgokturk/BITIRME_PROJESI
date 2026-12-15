@@ -2608,7 +2608,7 @@ export interface components {
          * ReporterKind
          * @enum {string}
          */
-        ReporterKind: "STUDENT" | "ACADEMIC" | "PERSONNEL";
+        ReporterKind: "STUDENT" | "ACADEMIC" | "PERSONNEL" | "VISITOR";
         /** ResolutionTimeRow */
         ResolutionTimeRow: {
             category: components["schemas"]["CaseCategory"];

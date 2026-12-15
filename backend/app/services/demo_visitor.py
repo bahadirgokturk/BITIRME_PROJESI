@@ -1,6 +1,6 @@
 """Sifresiz demo ziyaretcisi (docs/DEMO.md "QR ile demo").
 
-Afisteki QR'i okutan herkese kendi gecici ogrenci hesabi acilir: ortak hesap olsaydi ziyaretciler
+Afisteki QR'i okutan herkese kendi gecici ziyaretci hesabi acilir: ortak hesap olsaydi ziyaretciler
 birbirinin bildirimini ve fotografini gorurdu. Yetkisi siradan bildirenle aynidir; parolasi rastgele
 uretilip atildigi icin normal giris ekranindan bu hesaba girilemez.
 """
@@ -48,7 +48,7 @@ def create(session: Session, now: datetime) -> User:
             password_hash=hash_password(secrets.token_urlsafe(_PASSWORD_BYTES)),
             full_name=f"{DEMO_NAME} {number}",
             role=UserRole.REPORTER,
-            reporter_kind=ReporterKind.STUDENT,
+            reporter_kind=ReporterKind.VISITOR,
             is_active=True,
             must_change_password=False,
             created_at=now,
