@@ -56,11 +56,11 @@ def test_demo_login_is_hidden_unless_enabled(
     assert db_session.scalar(select(func.count()).select_from(User)) == 0
 
 
-def test_visitor_enters_as_a_student_without_a_password(demo_client: TestClient) -> None:
+def test_visitor_enters_as_a_general_visitor_without_a_password(demo_client: TestClient) -> None:
     headers = _enter(demo_client)
 
     me = demo_client.get("/api/v1/auth/me", headers=headers).json()
-    assert (me["role"], me["reporter_kind"]) == ("REPORTER", "STUDENT")
+    assert (me["role"], me["reporter_kind"]) == ("REPORTER", "VISITOR")
     assert me["full_name"] == "Demo Ziyaretçi 1"
     assert me["must_change_password"] is False
     assert REFRESH_COOKIE_NAME in demo_client.cookies

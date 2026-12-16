@@ -65,7 +65,7 @@ export function DemoScreen() {
       <LogoWordmark size="lg" />
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold">Kendin dene</h1>
-        <p className="text-muted-foreground">Üyelik ve şifre yok. Sana özel bir demo öğrenci hesabı açılır.</p>
+        <p className="text-muted-foreground">Üyelik ve şifre yok. Kampüsteki herkes deneyebilir; sana özel bir demo hesabı açılır.</p>
       </div>
       <Steps />
       <FormAlert error={error} />
@@ -81,7 +81,7 @@ export function DemoScreen() {
           onClick={enter}
           disabled={pending}
         >
-          {user ? "Yeni demo hesabıyla başla" : "Demo öğrenci olarak başla"}
+          {user ? "Yeni demo hesabıyla başla" : "Demo hesabıyla başla"}
         </Button>
         {pending && <WakingNotice />}
       </div>

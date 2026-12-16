@@ -49,7 +49,7 @@ export interface paths {
         put?: never;
         /**
          * Enter Demo
-         * @description Afisteki QR: sifresiz, gecici ogrenci hesabi. DEMO_LOGIN_ENABLED kapaliyken 404.
+         * @description Afisteki QR: sifresiz, gecici ziyaretci hesabi. DEMO_LOGIN_ENABLED kapaliyken 404.
          */
         post: operations["enter_demo_api_v1_auth_demo_post"];
         delete?: never;
@@ -2608,7 +2608,7 @@ export interface components {
          * ReporterKind
          * @enum {string}
          */
-        ReporterKind: "STUDENT" | "ACADEMIC" | "PERSONNEL";
+        ReporterKind: "STUDENT" | "ACADEMIC" | "PERSONNEL" | "VISITOR";
         /** ResolutionTimeRow */
         ResolutionTimeRow: {
             category: components["schemas"]["CaseCategory"];

@@ -24,7 +24,9 @@ IMPORT_UNKNOWN_DEPARTMENT = "Birim kodu bulunamadı: {code}."
 IMPORT_INVALID_EMAIL = "Geçersiz e-posta adresi."
 IMPORT_INVALID_NAME = "Ad soyad boş olamaz (en fazla 200 karakter)."
 IMPORT_INVALID_ROLE = "Rol geçersiz: REPORTER, STAFF, MANAGER ya da ADMIN olmalı."
-IMPORT_INVALID_REPORTER_KIND = "Kullanıcı türü geçersiz: STUDENT, ACADEMIC ya da PERSONNEL olmalı."
+IMPORT_INVALID_REPORTER_KIND = (
+    "Kullanıcı türü geçersiz: STUDENT, ACADEMIC, PERSONNEL ya da VISITOR olmalı."
+)
 WRONG_PASSWORD = "Mevcut parola hatalı."  # noqa: S105 - kullanici mesaji, parola degil
 SAME_PASSWORD = "Yeni parola mevcut parolayla aynı olamaz."  # noqa: S105 - kullanici mesaji
 INVALID_USER_ROLE = (
