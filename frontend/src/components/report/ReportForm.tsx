@@ -44,7 +44,7 @@ function DescriptionField({ value, onChange, error }: DescriptionFieldProps) {
         id={DESCRIPTION_ID}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="B blok 2. kat erkek tuvalette sabun bitmiş"
+        placeholder="K blok erkek tuvalette sabun bitmiş"
         aria-invalid={error ? true : undefined}
         aria-describedby={DESCRIPTION_HINT_ID}
         className="min-h-30 text-base md:text-base"
