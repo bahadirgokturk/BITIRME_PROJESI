@@ -154,6 +154,9 @@ describe("eventActor", () => {
     expect(eventActor(event({ event_type: "CASE_CREATED" }))).toBe("Bildiren");
     expect(eventActor(event({ event_type: "WORK_STARTED" }))).toBe("Personel");
     expect(eventActor(event({ event_type: "CASE_REJECTED" }))).toBe("Müdür");
+    // Form kartindaki destek: birlestirmeyi mudur degil, destekleyen kisi baslatir
+    expect(eventActor(event({ event_type: "CASE_MERGED", metadata: { supported: true } }))).toBe("Bildiren");
+    expect(eventActor(event({ event_type: "CASE_MERGED" }))).toBe("Müdür");
     expect(eventActor(event({ event_type: "SOMETHING_NEW" }))).toBe("Kullanıcı");
   });
 });

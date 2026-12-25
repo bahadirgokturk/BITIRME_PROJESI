@@ -140,7 +140,7 @@ function LocationSearch({ options, error, onPick }: LocationSearchProps) {
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
           disabled={options === undefined}
-          placeholder={options === undefined ? "Konumlar yükleniyor…" : "Konum ara (ör. b2 wc)"}
+          placeholder={options === undefined ? "Konumlar yükleniyor…" : "Konum ara (ör. k blok wc)"}
           autoComplete="off"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? ERROR_ID : undefined}
