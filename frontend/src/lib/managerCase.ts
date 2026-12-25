@@ -144,7 +144,9 @@ const PERSON_BY_EVENT: Readonly<Record<string, string | undefined>> = {
 const ACTORS: Record<Schemas["ActorType"], (event: CaseEvent) => string> = {
   AGENT: (event) => (event.agent_name ? `${AI}${SEPARATOR}${agentLabel(event.agent_name)}` : AI),
   SYSTEM: () => "Sistem",
-  USER: (event) => PERSON_BY_EVENT[event.event_type] ?? "Kullanıcı",
+  // Destek (backend case_service.support) de CASE_MERGED yazar; onu mudur degil bildiren yapar
+  USER: (event) =>
+    event.metadata.supported === true ? "Bildiren" : (PERSON_BY_EVENT[event.event_type] ?? "Kullanıcı"),
 };
 
 export function eventActor(event: CaseEvent): string {
