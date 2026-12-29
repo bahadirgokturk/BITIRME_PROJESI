@@ -66,12 +66,31 @@ def people(agent_client: TestClient, db_session: Session) -> dict[str, Headers |
     }
 
 
-def _upload(
-    client: TestClient, case_id: int, color: tuple[int, int, int], headers: Headers
-) -> None:
+def _upload(client: TestClient, case_id: int, color: tuple[int, int, int], headers: Headers) -> int:
     files = {"file": ("foto.jpg", _jpeg(color), "image/jpeg")}
     response = client.post(f"/api/v1/cases/{case_id}/attachments", files=files, headers=headers)
     assert response.status_code == 201, response.text
+    return int(response.json()["id"])
+
+
+def _started_task(client: TestClient, people: dict) -> tuple[int, int]:
+    body = {"description": SOAP, "location_id": people["wc"]}
+    case_id = int(client.post("/api/v1/cases", json=body, headers=people["reporter"]).json()["id"])
+    _upload(client, case_id, GRAY, people["reporter"])
+    [task] = client.get("/api/v1/tasks/mine", headers=people["staff"]).json()["items"]
+    for action in ("accept", "start"):
+        client.post(f"/api/v1/tasks/{task['id']}/{action}", json={}, headers=people["staff"])
+    return case_id, int(task["id"])
+
+
+def _remove(client: TestClient, attachment_id: int, headers: Headers) -> int:
+    return client.delete(f"/api/v1/attachments/{attachment_id}", headers=headers).status_code
+
+
+def _complete(client: TestClient, task_id: int, headers: Headers) -> None:
+    body = {"completion_note": NOTE}
+    done = client.post(f"/api/v1/tasks/{task_id}/complete", json=body, headers=headers)
+    assert done.status_code == 200, done.text
 
 
 def _work_with_evidence(
@@ -143,3 +162,57 @@ def test_without_a_report_photo_the_evidence_counts_as_before(
 
     assert _checks(db_session, case_id) == ["NO_REFERENCE"]
     assert _state(db_session, case_id, task_id) == (CaseStatus.CLOSED, TaskStatus.COMPLETED)
+
+
+def test_removed_wrong_photo_no_longer_blocks_the_right_one(
+    agent_client: TestClient, db_session: Session, people: dict
+) -> None:
+    case_id, task_id = _started_task(agent_client, people)
+    _upload(agent_client, case_id, GRAY, people["staff"])
+    wrong = _upload(agent_client, case_id, RED, people["staff"])
+
+    assert _remove(agent_client, wrong, people["staff"]) == 204
+
+    # Son karar silinen fotografa ait kalmasin: kalan fotograf yeniden kontrol edilir
+    assert _checks(db_session, case_id)[-1] == "SAME_PLACE"
+    listing = agent_client.get(f"/api/v1/cases/{case_id}/attachments", headers=people["staff"])
+    assert wrong not in [item["id"] for item in listing.json()]
+    _complete(agent_client, task_id, people["staff"])
+    assert _state(db_session, case_id, task_id) == (CaseStatus.CLOSED, TaskStatus.COMPLETED)
+
+
+def test_removing_the_right_photo_does_not_leave_its_approval_behind(
+    agent_client: TestClient, db_session: Session, people: dict
+) -> None:
+    case_id, task_id = _started_task(agent_client, people)
+    _upload(agent_client, case_id, RED, people["staff"])
+    right = _upload(agent_client, case_id, GRAY, people["staff"])
+
+    assert _remove(agent_client, right, people["staff"]) == 204
+
+    _complete(agent_client, task_id, people["staff"])
+    assert _state(db_session, case_id, task_id) == (CaseStatus.IN_PROGRESS, TaskStatus.IN_PROGRESS)
+
+
+def test_only_the_uploader_can_remove_the_evidence(agent_client: TestClient, people: dict) -> None:
+    case_id, _ = _started_task(agent_client, people)
+    evidence = _upload(agent_client, case_id, GRAY, people["staff"])
+    files = agent_client.get(f"/api/v1/cases/{case_id}/attachments", headers=people["staff"]).json()
+    report_photo = next(item["id"] for item in files if item["kind"] == "REPORT")
+
+    assert _remove(agent_client, evidence, people["reporter"]) == 404
+    assert _remove(agent_client, evidence, people["manager"]) == 404
+    # Bildirenin fotografi bildirimin kaydidir; bildiren de personel de silemez
+    assert _remove(agent_client, report_photo, people["staff"]) == 404
+    assert _remove(agent_client, report_photo, people["reporter"]) == 404
+    assert _remove(agent_client, evidence, {}) == 401
+
+
+def test_evidence_of_finished_work_cannot_be_removed(
+    agent_client: TestClient, people: dict
+) -> None:
+    case_id, task_id = _started_task(agent_client, people)
+    evidence = _upload(agent_client, case_id, GRAY, people["staff"])
+    _complete(agent_client, task_id, people["staff"])
+
+    assert _remove(agent_client, evidence, people["staff"]) == 409

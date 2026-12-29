@@ -3,6 +3,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAttachmentImage, useCaseEvidence, type AttachmentRead } from "@/hooks/useAttachments";
 
+import { RemoveEvidenceDialog } from "./RemoveEvidenceDialog";
+
 const THUMB_CLASS = "size-20 rounded-md";
 
 // Mudurun bildirim detayi da ayni kucuk resmi kullanir
@@ -27,8 +29,14 @@ export function EvidencePhoto({ attachment, label }: { attachment: AttachmentRea
   );
 }
 
-// Tamamlanan gorevde personelin yukledigi kanit fotograflari; hic yoksa bolum gosterilmez
-export function EvidencePhotos({ caseId }: { caseId: number }) {
+interface EvidencePhotosProps {
+  caseId: number;
+  // Is surerken gorevlinin kimligi: yalniz kendi yukledigi fotograflarda "kaldir" dugmesi cikar
+  removableBy?: number | null;
+}
+
+// Gorevde personelin yukledigi kanit fotograflari; hic yoksa bolum gosterilmez
+export function EvidencePhotos({ caseId, removableBy = null }: EvidencePhotosProps) {
   const evidence = useCaseEvidence(caseId);
   if (evidence.isError) {
     return <p className="text-sm text-muted-foreground">Kanıt fotoğrafları yüklenemedi.</p>;
@@ -41,8 +49,11 @@ export function EvidencePhotos({ caseId }: { caseId: number }) {
       <h3 className="text-xs text-muted-foreground">Kanıt fotoğrafları</h3>
       <ul className="mt-1.5 flex flex-wrap gap-2">
         {evidence.data.map((attachment, index) => (
-          <li key={attachment.id}>
+          <li key={attachment.id} className="space-y-1">
             <EvidencePhoto attachment={attachment} label={`Kanıt fotoğrafı ${index + 1}`} />
+            {removableBy !== null && attachment.uploaded_by === removableBy ? (
+              <RemoveEvidenceDialog attachment={attachment} label={`Kanıt fotoğrafı ${index + 1}`} />
+            ) : null}
           </li>
         ))}
       </ul>

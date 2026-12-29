@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -158,6 +158,32 @@ describe("TaskDetail", () => {
     expect(await screen.findByText("1 fotoğraf eklendi.")).toBeInTheDocument();
     expect(uploaded).toHaveLength(1);
     expect(screen.queryByText("Görev tamamlandı")).not.toBeInTheDocument();
+  });
+
+  it("removes only the staff member's own evidence photo after a confirmation", async () => {
+    const photo = (id: number, uploaded_by: number | null) => ({
+      id, case_id: IN_PROGRESS.case_id, kind: "EVIDENCE", mime_type: "image/jpeg", uploaded_by, url: `/api/v1/attachments/${id}`,
+    });
+    const OTHER_STAFF = 9999;
+    let photos = [photo(961, IN_PROGRESS.assigned_user_id), photo(962, OTHER_STAFF)];
+    server.use(
+      http.get(apiUrl(`/cases/${IN_PROGRESS.case_id}/attachments`), () => HttpResponse.json(photos)),
+      http.get(apiUrl("/attachments/:id"), () => new HttpResponse("png", { headers: { "Content-Type": "image/png" } })),
+      http.delete(apiUrl("/attachments/961"), () => {
+        photos = photos.filter((item) => item.id !== 961);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = renderDetail(IN_PROGRESS.id);
+
+    await user.click(await screen.findByRole("button", { name: "Kanıt fotoğrafı 1: kaldır" }));
+    expect(screen.queryByRole("button", { name: "Kanıt fotoğrafı 2: kaldır" })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Fotoğraf kaldırılsın mı?" });
+    expect(photos).toHaveLength(2);
+    await user.click(within(dialog).getByRole("button", { name: "Kaldır" }));
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: /: kaldır$/ })).not.toBeInTheDocument());
+    expect(photos).toHaveLength(1);
   });
 
   it("offers the after-work photo only while the job is in progress", async () => {

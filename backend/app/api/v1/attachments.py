@@ -113,3 +113,15 @@ def download_attachment(attachment_id: int, service: Attachments) -> Response:
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.delete(
+    "/attachments/{attachment_id}",
+    status_code=HTTPStatus.NO_CONTENT,
+    responses={HTTPStatus.CONFLICT: {"model": ErrorRead}},
+)
+def remove_evidence(attachment_id: int, service: Attachments, photo_check: PhotoCheck) -> None:
+    """Personel kendi kanit fotografini is surerken kaldirir; kalan son kanit kontrol edilir."""
+    remaining = service.remove_evidence(attachment_id)
+    if remaining is not None and photo_check is not None:
+        photo_check.after_upload(remaining)

@@ -95,6 +95,7 @@ belirler). Fotoğraf ayrı istekle: `POST /cases/{id}/attachments` (E3-3). Yanı
 | POST | `/cases/{id}/attachments` | kapsam (ADMIN yalnız kendi açtığı bildirime) | fotoğraf yükleme (multipart, alan adı `file`) ✅. Bildirim fotoğrafıysa yanıttan sonra fotoğraf-metin kontrolü çalışır (Photo Check Agent, AGENTS.md 4.12) |
 | GET | `/cases/{id}/attachments` | kapsam | bildirimin fotoğrafları ✅ |
 | GET | `/attachments/{id}` | kapsam | fotoğrafı indirme (yetki kontrollü) ✅ |
+| DELETE | `/attachments/{id}` | STAFF, yalnız kendi kanıt fotoğrafı | iş sürerken (`IN_PROGRESS`) kaldırma, `204`; iş bitince `409`, başkasının ya da bildirenin fotoğrafı `404`. Kalan son kanıt yeniden kontrol edilir (AGENTS.md 4.13) ✅ |
 | POST | `/cases/{id}/feedback` | R (sahip) | `{rating 1–5, comment?}` → `CaseRead` ✅ |
 | POST | `/cases/{id}/reopen` | R (sahip, 72 sa) / M | `{reason}` → `CaseRead` ✅ |
 
