@@ -55,6 +55,9 @@ class FakeS3:
         body = self.objects[(Bucket, Key)]
         return {"Body": SimpleNamespace(read=lambda: body)}
 
+    def delete_object(self, *, Bucket: str, Key: str) -> None:  # noqa: N803 - boto3 adlari
+        self.objects.pop((Bucket, Key), None)
+
 
 def test_saved_file_is_read_back_from_the_bucket() -> None:
     client = FakeS3()
@@ -149,3 +152,39 @@ def test_custom_endpoint_uses_path_style_addresses() -> None:
     assert client.meta.config.s3["addressing_style"] == "path"
     assert client.meta.region_name == "eu-central-1"
     assert client.meta.endpoint_url == S3_SETTINGS["s3_endpoint_url"]
+
+
+def test_deleted_file_is_gone_from_the_bucket() -> None:
+    client = FakeS3()
+    storage = S3Storage(client, "kova")
+    storage.save(KEY, b"foto")
+
+    storage.delete(KEY)
+
+    assert client.objects == {}
+
+
+def test_deleted_file_is_gone_from_the_disk(tmp_path: Path) -> None:
+    storage = LocalStorage(tmp_path)
+    storage.save(KEY, b"foto")
+
+    storage.delete(KEY)
+
+    with pytest.raises(FileNotFoundError):
+        storage.read(KEY)
+
+
+def test_unreachable_bucket_does_not_keep_the_backup_copy(tmp_path: Path) -> None:
+    client = FakeS3()
+
+    def refuse(**_: Any) -> None:
+        raise FakeClientError("540")
+
+    client.delete_object = refuse  # type: ignore[method-assign]
+    backup = LocalStorage(tmp_path)
+    backup.save(KEY, b"foto")
+
+    FallbackStorage(S3Storage(client, "kova"), backup).delete(KEY)
+
+    with pytest.raises(FileNotFoundError):
+        backup.read(KEY)

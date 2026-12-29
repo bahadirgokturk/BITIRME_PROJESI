@@ -43,6 +43,10 @@ class Storage(Protocol):
 
     def read(self, key: str) -> bytes: ...
 
+    def delete(self, key: str) -> None:
+        """Dosya zaten yoksa sessizce gecer (S3 davranisi)."""
+        ...
+
     def keep_alive(self) -> None:
         """Gunluk izleme turunda cagrilir: bos duran ucretsiz depo uykuya gecmesin."""
         ...
@@ -65,6 +69,9 @@ class LocalStorage:
 
     def read(self, key: str) -> bytes:
         return self._path(key).read_bytes()
+
+    def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
 
     def keep_alive(self) -> None:
         return None
@@ -101,6 +108,13 @@ class S3Storage:
         body: bytes = response["Body"].read()
         return body
 
+    def delete(self, key: str) -> None:
+        checked = _checked(key)
+        try:
+            self._client.delete_object(Bucket=self._bucket, Key=checked)
+        except self._unavailable as error:
+            raise StorageUnavailableError() from error
+
     def keep_alive(self) -> None:
         try:
             self._client.list_objects_v2(Bucket=self._bucket, MaxKeys=1)
@@ -125,6 +139,11 @@ class DatabaseStorage:
         if data is None:
             raise FileNotFoundError(key)
         return data
+
+    def delete(self, key: str) -> None:
+        with self._sessions() as session:
+            stored_file_repository.delete(session, _checked(key))
+            session.commit()
 
     def keep_alive(self) -> None:
         return None
@@ -155,6 +174,14 @@ class FallbackStorage:
             except FileNotFoundError:
                 # Yedekte de yok: asil sebep (dosya yok ya da depo kapali) soylenir
                 raise error from None
+
+    def delete(self, key: str) -> None:
+        try:
+            self._primary.delete(key)
+        except StorageUnavailableError:
+            # Kaydi silinmis dosyaya zaten ulasilamaz; bucket'ta sahipsiz kalabilir
+            logger.warning("Dosya deposuna ulasilamadi; dosya silinemedi", exc_info=True)
+        self._backup.delete(key)
 
     def keep_alive(self) -> None:
         try:

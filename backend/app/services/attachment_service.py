@@ -17,8 +17,8 @@ from app.core import messages
 from app.core.constants import ATTACHMENT_NAME_MAX_LENGTH, MAX_ATTACHMENTS_PER_CASE
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.models import Attachment, Case, User
-from app.models.enums import AttachmentKind, UserRole
-from app.repositories import attachment_repository, case_repository
+from app.models.enums import AttachmentKind, TaskStatus, UserRole
+from app.repositories import attachment_repository, case_repository, task_repository
 from app.schemas.attachment import AttachmentRead
 from app.services.authorization import ensure_can_view_case
 from app.services.image_policy import CleanImage, clean_image
@@ -120,6 +120,31 @@ class AttachmentService:
             mime_type=attachment.mime_type,
             name=attachment.original_name,
         )
+
+    def remove_evidence(self, attachment_id: int) -> AttachmentRead | None:
+        """Personel yanlis yukledigi kanit fotografini is surerken kaldirir.
+
+        Kalan son kaniti doner: yer kontrolu (4.13) silinen fotografin kararinda kalmasin diye
+        cagiran onu yeniden kontrol ettirir. Once kayit, sonra dosya silinir.
+        """
+        attachment = attachment_repository.get(self._session, attachment_id)
+        if attachment is None:
+            raise NotFoundError()
+        case = self._visible_case(attachment.case_id)
+        is_own = attachment.uploaded_by == self._actor.id
+        if attachment.kind is not AttachmentKind.EVIDENCE or not is_own:
+            raise NotFoundError()
+        task = task_repository.active_for_case(self._session, case.id, [TaskStatus.IN_PROGRESS])
+        if task is None or task.assigned_user_id != self._actor.id:
+            raise ConflictError(messages.EVIDENCE_LOCKED)
+        key = attachment.storage_key
+        attachment_repository.delete(self._session, attachment)
+        self._session.commit()
+        self._config.storage.delete(key)
+        remaining = attachment_repository.latest_evidence(self._session, case.id, self._actor.id)
+        if remaining is None:
+            return None
+        return AttachmentRead.model_validate(remaining, from_attributes=True)
 
     def _clean(self, data: bytes) -> CleanImage | CleanVideo:
         # Tur icerikten: ftyp imzasi video, digerleri fotograf kurallarina gider

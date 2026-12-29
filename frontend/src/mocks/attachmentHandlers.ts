@@ -94,15 +94,17 @@ export const attachmentHandlers = [
     if (rejected) {
       return rejected;
     }
-    const id = FIRST_ID + attachments.length;
+    // Silinen fotografin numarasi yeniden verilmez
+    const id = Math.max(FIRST_ID, ...attachments.map((item) => item.id)) + 1;
+    const kind = uploadKind();
     const created: Attachment = {
       id,
       case_id: caseId,
-      kind: uploadKind(),
+      kind,
       original_name: file.name,
       mime_type: file.type,
       size_bytes: file.size,
-      uploaded_by: USERS.REPORTER.id,
+      uploaded_by: kind === "EVIDENCE" ? USERS.STAFF.id : USERS.REPORTER.id,
       created_at: new Date().toISOString(),
       url: `/api/v1/attachments/${id}`,
     };
@@ -115,6 +117,15 @@ export const attachmentHandlers = [
       attachments.filter((item) => item.case_id === Number(params.id)),
     ),
   ),
+
+  http.delete(apiUrl("/attachments/:id"), ({ params }) => {
+    const index = attachments.findIndex((item) => item.id === Number(params.id) && item.kind === "EVIDENCE");
+    if (index < 0) {
+      return error(404, "NOT_FOUND", "Kayıt bulunamadı.");
+    }
+    attachments.splice(index, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
 
   http.get(apiUrl("/attachments/:id"), ({ params }) => {
     const item = attachments.find(

@@ -36,6 +36,7 @@ INVALID_USER_ROLE = (
 INVALID_TRANSITION = "Bildirim bu durumdan istenen duruma geçirilemez."
 FILE_TOO_LARGE = "Dosya çok büyük. En fazla {limit_mb} MB yüklenebilir."
 TOO_MANY_ATTACHMENTS = "Bu bildirime en fazla {limit} fotoğraf eklenebilir."
+EVIDENCE_LOCKED = "Fotoğraf yalnız iş sürerken kaldırılabilir."
 VIDEO_TOO_LONG = "Video en fazla {limit} saniye olabilir."
 STORAGE_UNAVAILABLE = "Fotoğraf deposuna şu an ulaşılamıyor. Fotoğrafı biraz sonra tekrar ekleyin."
 UNSUPPORTED_MEDIA_TYPE = "Yalnız JPG, PNG, WEBP fotoğraf ya da MP4, MOV video yüklenebilir."

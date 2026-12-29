@@ -398,6 +398,7 @@ dokunuşla açıklamayı doldurur. **Yalnız öneridir:** türü yine Classifica
 ### 4.13 Evidence Check Agent (K1, kanıt fotoğrafı yer kontrolü)
 ✅ **Uygulandı:** `backend/app/agents/evidence_check.py`, servis `services/photo_check_service.py` (`check_evidence`).
 - **Ne zaman:** personel kanıt fotoğrafı (`EVIDENCE`) yükleyince arka planda (Photo Check ile aynı kuyruk).
+  Personel bir kanıt fotoğrafını kaldırırsa kalan son fotoğraf yeniden kontrol edilir; karar silinen fotoğrafa ait kalmaz.
 - **Nasıl:** kanıt fotoğrafı ve bildirimin bütün fotoğrafları aynı CLIP görüntü kodlayıcısından geçer; kosinüs
   benzerliklerinin en yükseği eşikle (`SAME_PLACE_FROM = 0.80`) karşılaştırılır. Kararlar: `SAME_PLACE`,
   `DIFFERENT_PLACE`, `NO_REFERENCE` (bildirimde fotoğraf yok). Karar `agent_decisions`'a yazılır (AI paneli:
