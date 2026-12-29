@@ -46,6 +46,15 @@ export function useAddCaseFiles(caseId: number) {
   });
 }
 
+// Personel yanlis yukledigi kanit fotografini is surerken kaldirir
+export function useRemoveEvidence(caseId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (attachmentId: number) => apiRequest<void>(`/attachments/${attachmentId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: caseAttachmentsKey(caseId) }),
+  });
+}
+
 // Mudur detayinda bildirenin fotograflari ve personelin kanitlari birlikte gosterilir
 export function useCaseAttachments(caseId: number) {
   return useQuery({

@@ -68,7 +68,7 @@ function JobCard({ task }: { task: TaskRead }) {
       <ReportPhotos caseId={task.case_id} />
       {canAddWorkPhoto(task.status) ? (
         <>
-          <EvidencePhotos caseId={task.case_id} />
+          <EvidencePhotos caseId={task.case_id} removableBy={task.assigned_user_id} />
           <WorkPhotoButton caseId={task.case_id} />
         </>
       ) : null}

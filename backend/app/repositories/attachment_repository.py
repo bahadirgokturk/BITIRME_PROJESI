@@ -17,6 +17,11 @@ def get(session: Session, attachment_id: int) -> Attachment | None:
     return session.get(Attachment, attachment_id)
 
 
+def delete(session: Session, attachment: Attachment) -> None:
+    session.delete(attachment)
+    session.flush()
+
+
 def count_of_kind(session: Session, case_id: int, kind: AttachmentKind) -> int:
     statement = select(func.count()).where(Attachment.case_id == case_id, Attachment.kind == kind)
     return session.scalar(statement) or 0
@@ -30,6 +35,19 @@ def count_evidence(session: Session, case_id: int, user_id: int) -> int:
         Attachment.kind == AttachmentKind.EVIDENCE,
     )
     return session.scalar(statement) or 0
+
+
+def latest_evidence(session: Session, case_id: int, user_id: int) -> Attachment | None:
+    return session.scalars(
+        select(Attachment)
+        .where(
+            Attachment.case_id == case_id,
+            Attachment.uploaded_by == user_id,
+            Attachment.kind == AttachmentKind.EVIDENCE,
+        )
+        .order_by(Attachment.id.desc())
+        .limit(1)
+    ).one_or_none()
 
 
 def list_for_case(session: Session, case_id: int) -> Sequence[Attachment]:
